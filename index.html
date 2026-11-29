@@ -316,10 +316,10 @@ $('bAm').onclick=async()=>{
 map.on('error',e=>{ if(e&&e.sourceId&&MAPS.some(m=>m.id===e.sourceId)) flash('No se pudo cargar la imagen desde la Library of Congress. Revisa la conexión y vuelve a intentarlo.'); });
 
 // fotos y tarjetas del repositorio (tarjetas.json)
-const imgURL=f=>'tarjetas/'+encodeURIComponent(f);
+const imgURL=p=>(p.carpeta||'tarjetas')+'/'+encodeURIComponent(p.archivo);
 function cone(lon,lat,deg,r){const k=111320*Math.cos(lat*Math.PI/180),pts=[[lon,lat]];for(let a=deg-30;a<=deg+30;a+=6){const t=a*Math.PI/180;pts.push([lon+Math.sin(t)*r/k,lat+Math.cos(t)*r/110570]);}pts.push([lon,lat]);return pts;}
 let FOTOS=[];
-function openPhoto(p){$('phI').src=imgURL(p.archivo);$('phI').alt=p.titulo;$('phT').textContent=p.titulo;
+function openPhoto(p){$('phI').src=imgURL(p);$('phI').alt=p.titulo;$('phT').textContent=p.titulo;
  $('phA').textContent=[p.fecha,p.autor||p.editor].filter(Boolean).join(' · ');
  $('phP').textContent='Ubicación: '+(p.precision||'aproximada')+'.';$('phF').textContent=p.fuente?('Fuente: '+p.fuente+'.'):'';
  const L=$('phL');L.textContent='';CUR=p;
@@ -341,6 +341,9 @@ function refreshFotos(){const[a,b]=fc();map.getSource('fotos').setData(a);map.ge
 function addFotos(d){
  ALL=[...(d.tarjetas||[]).map(x=>({...x,tipo:'par'})),...(d.fotos||[]).map(x=>({...x,tipo:'foto'}))];
  ALL.forEach(p=>{const o=OV[p.id];if(o)Object.assign(p,o);});
+ // separa en espiral los puntos que comparten coordenadas exactas (solo para verlos y pulsarlos)
+ const grp={};ALL.forEach(p=>{if(p.lat==null||OV[p.id])return;const k=p.lat.toFixed(5)+','+p.lon.toFixed(5);(grp[k]=grp[k]||[]).push(p);});
+ Object.values(grp).forEach(g=>{if(g.length<2)return;g.forEach((p,j)=>{if(!j)return;const a=j*2.4,r=9*Math.sqrt(j);p.lat+=r*Math.cos(a)/110570;p.lon+=r*Math.sin(a)/(111320*Math.cos(p.lat*Math.PI/180));});});
  const[pts,cones]=fc();
  map.addSource('fotos',{type:'geojson',data:pts});map.addSource('conos',{type:'geojson',data:cones});
  map.addLayer({id:'fotos-cono',type:'fill',source:'conos',paint:{'fill-color':['match',['get','tipo'],'par','#a33a2a','#2f6f8f'],'fill-opacity':.25}});

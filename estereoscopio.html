@@ -56,7 +56,7 @@ input[type=text],input[type=url]{width:100%;font:16px Overpass,sans-serif;paddin
 .cards a{display:block;font-size:14px;padding:4px 0;color:var(--ink)}
 .cards a span{color:var(--mute)}
 a{color:var(--cyan)}
-.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:56vh;overflow-y:auto;padding:2px}
 .gal button{display:block;padding:0;min-height:0;text-align:left;overflow:hidden;border-radius:6px;background:var(--stage)}
 .gal img{display:block;width:100%;aspect-ratio:1.9;object-fit:cover}
 .gal span{display:block;padding:5px 7px 7px;font-size:13px;line-height:1.3;color:#e5ece7}
@@ -93,7 +93,8 @@ a{color:var(--cyan)}
 
  <aside>
   <div class="box" id="galBox" hidden>
-   <h3>Tarjetas de la colección</h3>
+   <h3>Tarjetas de la colección <span class="hint" id="galN" style="font-weight:400"></span></h3>
+   <input type="search" id="galQ" placeholder="Buscar: Zócalo, Chapultepec, 1906…" aria-label="Buscar tarjetas" style="width:100%;font:16px Overpass,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);margin-bottom:8px">
    <div class="gal" id="gal"></div>
    <p class="hint" id="galSrc"></p>
   </div>
@@ -217,12 +218,13 @@ const msg=t=>{$('msg').textContent=t||'';};
 function canvasOf(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 function load(src,name){
  msg('Cargando…');const img=new Image();
- img.onload=()=>{try{prepare(img);if(name)$('fTitle').value=name;msg(geo.warn?'Las dos mitades no se parecen: puede que no sea una tarjeta estereoscópica, sino una foto sencilla.':'');setMode(mode&&mode!=='card'?mode:'wiggle');}catch(e){msg('No se pudo analizar la imagen: '+e.message);}};
+ img.onload=()=>{try{prepare(img);if(name)$('fTitle').value=name;msg(geo.warn&&!KNOWN?'Las dos mitades no se parecen: puede que no sea una tarjeta estereoscópica, sino una foto sencilla.':'');setMode(mode&&mode!=='card'?mode:'wiggle');}catch(e){msg('No se pudo analizar la imagen: '+e.message);}};
  img.onerror=()=>msg('El navegador no pudo abrir ese archivo. Si es TIFF, prueba con la versión JPG.');
  img.src=src;}
 function prepare(img){
- const sc=Math.min(1,2400/img.naturalWidth);card=canvasOf(Math.round(img.naturalWidth*sc),Math.round(img.naturalHeight*sc));
- card.getContext('2d').drawImage(img,0,0,card.width,card.height);
+ const Z=ZONA||[0,0,1,1],sx0=Z[0]*img.naturalWidth,sy0=Z[1]*img.naturalHeight,sw=(Z[2]-Z[0])*img.naturalWidth,sh=(Z[3]-Z[1])*img.naturalHeight;
+ const sc=Math.min(1,2400/sw);card=canvasOf(Math.round(sw*sc),Math.round(sh*sc));
+ card.getContext('2d').drawImage(img,sx0,sy0,sw,sh,0,0,card.width,card.height);
  const k=600/card.width,w=600,h=Math.round(card.height*k),sm=canvasOf(w,h),sx=sm.getContext('2d');sx.drawImage(card,0,0,w,h);
  const g=toGray(sx.getImageData(0,0,w,h).data,w,h);
  const a=analyze2(g,w,h);
@@ -324,7 +326,7 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 const clean=n=>n.replace(/^\._/,'').replace(/\.(jpe?g|png|tiff?|webp)$/i,'').replace(/\.TIF$/i,'').trim();
 function openFile(f){if(!f)return;if(!/^image\//.test(f.type)&&!/\.(tiff?|jpe?g|png|webp)$/i.test(f.name)){msg('Ese archivo no parece una imagen.');return;}
  if(f.name.startsWith('._')){msg('Ese es un archivo oculto de macOS (empieza por "._"). Abre el que tiene el mismo nombre sin "._".');return;}
- load(URL.createObjectURL(f),clean(f.name));}
+ ZONA=null;KNOWN=false;load(URL.createObjectURL(f),clean(f.name));}
 $('file').onchange=e=>openFile(e.target.files[0]);
 $('file2').onchange=e=>openFile(e.target.files[0]);
 const st=$('stage');
@@ -335,9 +337,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('bExit').click();}
 upd();
 
 // galería: lee tarjetas.json (solo funciona publicado en un servidor, p. ej. GitHub Pages)
-let CARDS=[];
+let CARDS=[],ZONA=null,KNOWN=false;
 function openCard(c){CARDS.forEach(x=>{const b=document.querySelector('[data-id="'+x.id+'"]');if(b)b.classList.toggle('on',x===c);});
- load('tarjetas/'+encodeURIComponent(c.archivo),'');
+ ZONA=c.zona||null;KNOWN=true;load((c.carpeta||'tarjetas')+'/'+encodeURIComponent(c.archivo),'');
  $('fTitle').value=c.titulo;$('fMeta').value=[c.fecha,c.editor,c.numero?'n.º '+c.numero:''].filter(Boolean).join(' · ');
  $('galSrc').textContent='';const a=document.createElement('a');a.href=c.enlace;a.target='_blank';a.rel='noopener';a.textContent='Buscar en la Library of Congress';$('galSrc').append(c.fuente+'. ',a);
  if(location.hash!=='#'+c.id)history.replaceState(null,'','#'+c.id);}
@@ -345,10 +347,12 @@ fetch('tarjetas.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{
  CARDS=(d.tarjetas||[]).filter(c=>c.tipo==='par');if(!CARDS.length)return;
  const gal=$('gal');gal.textContent='';
  CARDS.forEach(c=>{const b=document.createElement('button');b.type='button';b.dataset.id=c.id;
-  const im=document.createElement('img');im.loading='lazy';im.alt='';im.src='tarjetas/'+encodeURIComponent(c.archivo);
+  const im=document.createElement('img');im.loading='lazy';im.alt='';im.src='miniaturas/'+c.id+'.jpg';im.onerror=()=>{im.onerror=null;im.src=(c.carpeta||'tarjetas')+'/'+encodeURIComponent(c.archivo);};
   const s=document.createElement('span');s.textContent=c.titulo+' ';const i=document.createElement('i');i.textContent=c.fecha;s.append(i);
   b.append(im,s);b.onclick=()=>openCard(c);gal.append(b);});
- $('galBox').hidden=false;
+ $('galBox').hidden=false;$('galN').textContent='('+CARDS.length+')';
+ $('galQ').addEventListener('input',e=>{const q=e.target.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  CARDS.forEach(c=>{const b=gal.querySelector('[data-id="'+c.id+'"]');const t=[c.titulo,c.titulo_original,c.lugar,c.fecha,c.editor].join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');b.hidden=!!q&&!t.includes(q);});});
  const start=CARDS.find(c=>'#'+c.id===location.hash)||CARDS[0];openCard(start);
 }).catch(()=>{});
 addEventListener('hashchange',()=>{const c=CARDS.find(x=>'#'+x.id===location.hash);if(c)openCard(c);});
