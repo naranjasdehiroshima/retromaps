@@ -1,5 +1,5 @@
 {
- "nota": "tipo 'par' = tarjeta estereoscópica completa (dos vistas). 'foto' = imagen sencilla o media tarjeta. lat/lon aproximadas; rumbo = dirección de la cámara en grados (0 = norte), por completar.",
+ "nota": "tarjetas: estereografías completas (dos vistas). fotos: imágenes sencillas o medias tarjetas. lat/lon = desde dónde se tomó o, si no se sabe, el lugar fotografiado; rumbo = dirección de la cámara en grados (0 = norte), null si no se sabe; precision describe qué tan seguro es.",
  "tarjetas": [
   {
    "id": "san-francisco-1906",
@@ -72,169 +72,224 @@
  ],
  "fotos": [
   {
-   "archivo": "11004695.jpg",
-   "tipo": "foto",
-   "titulo": "11004695",
-   "lat": null,
-   "lon": null,
-   "rumbo": null
-  },
-  {
-   "archivo": "A pulque shop in Tacubaya, Mexico  1885.jpg",
-   "tipo": "foto",
-   "titulo": "A pulque shop in Tacubaya, Mexico  1885",
-   "lat": null,
-   "lon": null,
-   "rumbo": null
-  },
-  {
-   "archivo": "Canal de la Viga, City of Mexico Circa 190.1900tif.jpg",
-   "tipo": "foto",
-   "titulo": "Canal de la Viga, City of Mexico Circa 190.1900tif",
-   "lat": null,
-   "lon": null,
-   "rumbo": null
-  },
-  {
-   "archivo": "City of Mexico from chapel of Guadaloupe [i.e. Guadalupe, in Gustavo A. Madero] circa 1880 1897.jpg",
-   "tipo": "foto",
-   "titulo": "City of Mexico from chapel of Guadaloupe [i.e. Guadalupe, in Gustavo A. Madero] circa 1880 1897",
-   "lat": null,
-   "lon": null,
-   "rumbo": null
-  },
-  {
-   "archivo": "El Mapa de Sigüenza circa 1500.jpg",
-   "tipo": "foto",
-   "titulo": "El Mapa de Sigüenza circa 1500",
-   "lat": null,
-   "lon": null,
-   "rumbo": null
-  },
-  {
-   "archivo": "Finest view of the Viga Canal, Mexico City  1902.jpg",
-   "tipo": "foto",
-   "titulo": "Finest view of the Viga Canal, Mexico City  1902",
-   "lat": null,
-   "lon": null,
-   "rumbo": null
-  },
-  {
-   "archivo": "Fountain, Salto del Agua, Mexico circa 1880 and 1897.jpg",
-   "tipo": "foto",
-   "titulo": "Fountain, Salto del Agua, Mexico circa 1880 and 1897",
-   "lat": null,
-   "lon": null,
-   "rumbo": null
-  },
-  {
-   "archivo": "In the Alameda, Mexico City's beautiful park, Mexico  circa 1900 1910.jpg",
-   "tipo": "foto",
-   "titulo": "In the Alameda, Mexico City's beautiful park, Mexico  circa 1900 1910",
-   "lat": null,
-   "lon": null,
-   "rumbo": null
-  },
-  {
-   "archivo": "MEXICO. MEXICO CITY. AMERICAN COLONY 1913 .jpg",
-   "tipo": "foto",
-   "titulo": "MEXICO. MEXICO CITY. AMERICAN COLONY 1913",
-   "lat": null,
-   "lon": null,
-   "rumbo": null
-  },
-  {
-   "archivo": "Mexico, the 5th of May in the Plaza de Armas (Jackson, William Henry,) between 1880 and 1897].jpg",
-   "tipo": "foto",
-   "titulo": "Mexico, the 5th of May in the Plaza de Armas (Jackson, William Henry,) between 1880 and 1897]",
-   "lat": null,
-   "lon": null,
-   "rumbo": null
-  },
-  {
-   "archivo": "MexicoCityc1890.jpg",
-   "tipo": "foto",
-   "titulo": "MexicoCityc1890",
-   "lat": null,
-   "lon": null,
-   "rumbo": null
-  },
-  {
-   "archivo": "Palace of Chepultepec. City of Mexico  Created _ Published      1906. .jpg",
-   "tipo": "foto",
-   "titulo": "Palace of Chepultepec. City of Mexico  Created _ Published      1906.",
-   "lat": null,
-   "lon": null,
-   "rumbo": null
-  },
-  {
+   "id": "plaza-armas-1870",
    "archivo": "Plaza de Armas, City of Mexico, showing the Cathedral, Sagrario, and National Palace     [between 1870 and 1880] .jpg",
-   "tipo": "foto",
-   "titulo": "Plaza de Armas, City of Mexico, showing the Cathedral, Sagrario, and National Palace     [between 1870 and 1880]",
-   "lat": null,
-   "lon": null,
-   "rumbo": null
+   "titulo": "La Plaza de Armas con la Catedral, el Sagrario y el Palacio Nacional",
+   "fecha": "ca. 1870–1880",
+   "autor": "Anónimo (copia a la albúmina)",
+   "lat": 19.4327,
+   "lon": -99.133,
+   "rumbo": null,
+   "precision": "zona",
+   "fuente": "Library of Congress"
   },
   {
-   "archivo": "Portal de Mercaderes, ciudad de México circa 1890 Colección Felipe Teixidor .jpg",
-   "tipo": "foto",
-   "titulo": "Portal de Mercaderes, ciudad de México circa 1890 Colección Felipe Teixidor",
-   "lat": null,
-   "lon": null,
-   "rumbo": null
-  },
-  {
-   "archivo": "The cathedral, City of Mexico  Names      Jackson, William Henry, 1843-1942, photographer     Detroit Publishing Co., publisher  Created _ Published      [between 1884 and 1900] .jpg",
-   "tipo": "foto",
-   "titulo": "The cathedral, City of Mexico  Names      Jackson, William Henry, 1843-1942, photographer     Detroit Publishing Co., publisher  Created _ Published      [between 1884 and 1900]",
-   "lat": null,
-   "lon": null,
-   "rumbo": null
-  },
-  {
-   "archivo": "[Avenida Plateros. Now Casa de los Azulejos on Calle Madero Mexico City.]PH025_1_1_005.jpg",
-   "tipo": "foto",
-   "titulo": "[Avenida Plateros. Now Casa de los Azulejos on Calle Madero Mexico City.]PH025_1_1_005",
-   "lat": null,
-   "lon": null,
-   "rumbo": null
-  },
-  {
-   "archivo": "[Group of cargadores by old aqueduct, Mexico City, Mexico] circa 1890 1900.jpg",
-   "tipo": "foto",
-   "titulo": "[Group of cargadores by old aqueduct, Mexico City, Mexico] circa 1890 1900",
-   "lat": null,
-   "lon": null,
-   "rumbo": null
-  },
-  {
-   "archivo": "iiif-service_gmd_gmd4_g4414_g4414m_ct000338-full-pct_25-0-default.jpg",
-   "tipo": "foto",
-   "titulo": "iiif-service_gmd_gmd4_g4414_g4414m_ct000338-full-pct_25-0-default",
-   "lat": null,
-   "lon": null,
-   "rumbo": null
-  },
-  {
+   "id": "cinco-de-mayo-plaza-armas",
    "archivo": "master-pnp-det-4a20000-4a27000-4a27100-4a27162u.jpg",
-   "tipo": "foto",
-   "titulo": "master-pnp-det-4a20000-4a27000-4a27100-4a27162u",
-   "lat": null,
-   "lon": null,
-   "rumbo": null
+   "titulo": "El 5 de mayo en la Plaza de Armas",
+   "fecha": "ca. 1884–1885",
+   "autor": "William Henry Jackson / Detroit Publishing Co.",
+   "lat": 19.4344,
+   "lon": -99.1331,
+   "rumbo": 150,
+   "precision": "punto de vista aproximado (desde la Catedral)",
+   "fuente": "Library of Congress"
   },
   {
+   "id": "cinco-de-mayo-plaza-armas-b",
+   "archivo": "Mexico, the 5th of May in the Plaza de Armas (Jackson, William Henry,) between 1880 and 1897].jpg",
+   "titulo": "El 5 de mayo en la Plaza de Armas (otra copia)",
+   "fecha": "ca. 1884–1885",
+   "autor": "William Henry Jackson",
+   "lat": 19.4345,
+   "lon": -99.1329,
+   "rumbo": 150,
+   "precision": "punto de vista aproximado (desde la Catedral)",
+   "fuente": "Library of Congress"
+  },
+  {
+   "id": "catedral-fotocromo",
    "archivo": "master-pnp-det-4a30000-4a31000-4a31800-4a31864u.jpg",
-   "tipo": "foto",
-   "titulo": "master-pnp-det-4a30000-4a31000-4a31800-4a31864u",
+   "titulo": "La Catedral (fotocromo)",
+   "fecha": "ca. 1884–1900",
+   "autor": "William Henry Jackson / Detroit Publishing Co.",
+   "lat": 19.4325,
+   "lon": -99.1318,
+   "rumbo": 315,
+   "precision": "punto de vista aproximado",
+   "fuente": "Library of Congress"
+  },
+  {
+   "id": "catedral-jackson",
+   "archivo": "The cathedral, City of Mexico  Names      Jackson, William Henry, 1843-1942, photographer     Detroit Publishing Co., publisher  Created _ Published      [between 1884 and 1900] .jpg",
+   "titulo": "La Catedral",
+   "fecha": "ca. 1884–1900",
+   "autor": "William Henry Jackson / Detroit Publishing Co.",
+   "lat": 19.433,
+   "lon": -99.1322,
+   "rumbo": null,
+   "precision": "zona",
+   "fuente": "Library of Congress"
+  },
+  {
+   "id": "portal-mercaderes-1890",
+   "archivo": "Portal de Mercaderes, ciudad de México circa 1890 Colección Felipe Teixidor .jpg",
+   "titulo": "Portal de Mercaderes",
+   "fecha": "ca. 1890",
+   "autor": "Colección Felipe Teixidor",
+   "lat": 19.4326,
+   "lon": -99.1343,
+   "rumbo": null,
+   "precision": "lugar exacto, vista aproximada",
+   "fuente": "Colección Felipe Teixidor (revisar derechos)"
+  },
+  {
+   "id": "azulejos-rinehart",
+   "archivo": "11004695.jpg",
+   "titulo": "Junto a la Casa de los Azulejos (Madero 4)",
+   "fecha": "1876–1897",
+   "autor": "A. E. Rinehart",
+   "lat": 19.4344,
+   "lon": -99.1402,
+   "rumbo": null,
+   "precision": "lugar exacto, vista aproximada",
+   "fuente": "Denver Public Library (derechos sin evaluar)"
+  },
+  {
+   "id": "plateros-fitzgerald",
+   "archivo": "[Avenida Plateros. Now Casa de los Azulejos on Calle Madero Mexico City.]PH025_1_1_005.jpg",
+   "titulo": "Avenida Plateros, hoy la Casa de los Azulejos en Madero",
+   "fecha": "s. f.",
+   "autor": "Gertrude Fitzgerald",
+   "lat": 19.4343,
+   "lon": -99.1406,
+   "rumbo": null,
+   "precision": "lugar exacto, vista aproximada",
+   "fuente": "UTEP Library (revisar derechos)"
+  },
+  {
+   "id": "salto-del-agua",
+   "archivo": "Fountain, Salto del Agua, Mexico circa 1880 and 1897.jpg",
+   "titulo": "La fuente del Salto del Agua",
+   "fecha": "ca. 1880–1897",
+   "autor": "William Henry Jackson / Detroit Publishing Co.",
+   "lat": 19.42675,
+   "lon": -99.14217,
+   "rumbo": null,
+   "precision": "lugar exacto",
+   "fuente": "Library of Congress"
+  },
+  {
+   "id": "alameda-media-tarjeta",
+   "archivo": "In the Alameda, Mexico City's beautiful park, Mexico  circa 1900 1910.jpg",
+   "titulo": "En la Alameda (media tarjeta estereoscópica)",
+   "fecha": "1901",
+   "autor": "Underwood & Underwood",
+   "lat": 19.4359,
+   "lon": -99.144,
+   "rumbo": null,
+   "precision": "zona",
+   "fuente": "Library of Congress"
+  },
+  {
+   "id": "chapultepec-1906",
+   "archivo": "Palace of Chepultepec. City of Mexico  Created _ Published      1906. .jpg",
+   "titulo": "El Castillo de Chapultepec (media tarjeta estereoscópica)",
+   "fecha": "1906",
+   "autor": "Anónimo",
+   "lat": 19.4215,
+   "lon": -99.177,
+   "rumbo": 270,
+   "precision": "punto de vista aproximado",
+   "fuente": "Library of Congress"
+  },
+  {
+   "id": "viga-1902",
+   "archivo": "Finest view of the Viga Canal, Mexico City  1902.jpg",
+   "titulo": "El Canal de la Viga (media tarjeta estereoscópica)",
+   "fecha": "1902",
+   "autor": "Pan-American Photo Art Co. / J. B. King",
+   "lat": 19.405,
+   "lon": -99.1232,
+   "rumbo": null,
+   "precision": "zona aproximada",
+   "fuente": "Library of Congress"
+  },
+  {
+   "id": "viga-jackson",
+   "archivo": "Canal de la Viga, City of Mexico Circa 190.1900tif.jpg",
+   "titulo": "El Canal de la Viga (fotocromo)",
+   "fecha": "ca. 1884–1900",
+   "autor": "William Henry Jackson / Detroit Publishing Co.",
+   "lat": 19.4,
+   "lon": -99.1238,
+   "rumbo": null,
+   "precision": "zona aproximada",
+   "fuente": "Library of Congress"
+  },
+  {
+   "id": "guadalupe-vista",
+   "archivo": "City of Mexico from chapel of Guadaloupe [i.e. Guadalupe, in Gustavo A. Madero] circa 1880 1897.jpg",
+   "titulo": "La Ciudad de México desde la capilla del Tepeyac",
+   "fecha": "ca. 1880–1897",
+   "autor": "William Henry Jackson / Detroit Publishing Co.",
+   "lat": 19.4867,
+   "lon": -99.1176,
+   "rumbo": 200,
+   "precision": "punto de vista aproximado",
+   "fuente": "Library of Congress"
+  },
+  {
+   "id": "pulqueria-tacubaya",
+   "archivo": "A pulque shop in Tacubaya, Mexico  1885.jpg",
+   "titulo": "Una pulquería en Tacubaya",
+   "fecha": "1884–1885",
+   "autor": "William Henry Jackson",
+   "lat": 19.403,
+   "lon": -99.19,
+   "rumbo": null,
+   "precision": "zona aproximada",
+   "fuente": "Library of Congress"
+  },
+  {
+   "id": "cargadores-acueducto",
+   "archivo": "[Group of cargadores by old aqueduct, Mexico City, Mexico] circa 1890 1900.jpg",
+   "titulo": "Cargadores junto al viejo acueducto",
+   "fecha": "ca. 1880–1900",
+   "autor": "William Henry Jackson / Detroit Publishing Co.",
+   "lat": 19.4222,
+   "lon": -99.162,
+   "rumbo": null,
+   "precision": "por identificar (¿acueducto de Chapultepec?)",
+   "fuente": "Library of Congress"
+  },
+  {
+   "id": "colonia-americana-1913",
+   "archivo": "MEXICO. MEXICO CITY. AMERICAN COLONY 1913 .jpg",
+   "titulo": "La Colonia Americana",
+   "fecha": "1913",
+   "autor": "Anónimo",
+   "lat": 19.427,
+   "lon": -99.159,
+   "rumbo": null,
+   "precision": "por identificar (zona de la colonia Juárez)",
+   "fuente": "Library of Congress"
+  },
+  {
+   "id": "calle-1890",
+   "archivo": "MexicoCityc1890.jpg",
+   "titulo": "Escena callejera, ca. 1890",
+   "fecha": "ca. 1890",
+   "autor": "Anónimo",
    "lat": null,
    "lon": null,
-   "rumbo": null
+   "rumbo": null,
+   "precision": "sin ubicar",
+   "fuente": "Wikimedia Commons (dominio público)"
   }
  ],
- "medias_tarjetas": [
-  "Finest view of the Viga Canal, Mexico City  1902.jpg",
-  "In the Alameda, Mexico City's beautiful park, Mexico  circa 1900 1910.jpg",
-  "Palace of Chepultepec. City of Mexico  Created _ Published      1906. .jpg"
+ "otros": [
+  "El Mapa de Sigüenza circa 1500.jpg (códice, no foto)",
+  "iiif-service_gmd_gmd4_g4414_g4414m_ct000338-full-pct_25-0-default.jpg (plano de Castera, ya está en el visor)"
  ]
 }

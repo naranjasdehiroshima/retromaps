@@ -63,6 +63,14 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px;di
 .tick::after{content:"";width:2px;height:10px;background:currentColor;margin-top:2px}
 .tick.active{color:var(--tez);font-weight:800}
 .tick.doc::after{background:var(--lake)}.tick.sueno::after{background:none;border-left:2px dashed currentColor}
+.ph{position:fixed;inset:0;z-index:5;background:rgba(8,14,18,.86);display:flex;align-items:center;justify-content:center;padding:16px}
+.ph[hidden]{display:none}
+.ph .box{background:var(--bg);color:var(--ink);border-radius:8px;max-width:min(1100px,96vw);max-height:94vh;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) 300px}
+.ph img{display:block;width:100%;height:100%;max-height:94vh;object-fit:contain;background:#111}
+.ph .meta{padding:18px}.ph h2{font-size:22px;line-height:1.15;margin:0 0 6px}
+.ph .x{position:absolute;right:14px;top:14px;background:#000;color:#fff;border-color:#555}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0004;vertical-align:-1px;margin-right:4px}
+@media(max-width:760px){.ph .box{grid-template-columns:minmax(0,1fr)}.ph img{max-height:60vh}}
 .corner{width:18px;height:18px;border-radius:50%;background:var(--tez);border:3px solid #fff;box-shadow:0 0 0 1px var(--tez);cursor:grab}
 .corner.mid{background:#fff;border-color:var(--tez);width:24px;height:24px}
 @media(max-width:700px){
@@ -103,6 +111,11 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px;di
   <div class="msg" id="msg"></div>
  </div>
 
+
+ <div class="card">
+  <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin:0"><input type="checkbox" id="chkFotos" checked style="width:18px;height:18px"> Fotos en el mapa <span class="small" id="nFotos"></span></label>
+  <p class="small" style="margin:6px 0 0"><span class="dot" style="background:#a33a2a"></span>tarjeta estereoscópica &nbsp; <span class="dot" style="background:#2f6f8f"></span>foto. El abanico indica hacia dónde mira la cámara, cuando se sabe.</p>
+ </div>
  <div class="card legend">
   <div><span class="seal doc">Documentado</span><span>Plano levantado con medidas: sirve para comparar calles y manzanas.</span></div>
   <div><span class="seal aprox">Aproximado</span><span>Plano manuscrito o pictórico: la forma general es fiable, las distancias no.</span></div>
@@ -124,6 +137,8 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px;di
  <p class="small" style="margin-top:12px">Imágenes: Library of Congress, Geography and Map Division (dominio público). Mapa base © OpenStreetMap, Esri.</p>
 </aside>
 
+<div class="ph" id="ph" hidden role="dialog" aria-modal="true" aria-labelledby="phT"><button type="button" class="x" id="phX">Cerrar</button><div class="box"><img id="phI" alt=""><div class="meta"><h2 id="phT"></h2><p class="auth" id="phA"></p><p class="small" id="phP"></p><p class="small" id="phF"></p><p id="phL"></p></div></div></div>
+<div id="editBar" hidden style="position:fixed;left:50%;transform:translateX(-50%);top:12px;z-index:4;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;max-width:min(560px,92vw);box-shadow:0 6px 24px rgba(0,0,0,.2)"><p class="small" style="margin:0 0 8px;color:var(--ink)" id="editTxt"></p><div class="row"><button type="button" id="eCopy">Copiar datos</button><button type="button" id="eSV">Ver en Street View</button><button type="button" id="eDone">Terminar</button></div><div class="msg" id="eMsg"></div></div>
 <nav class="time" aria-label="Línea de tiempo">
  <div class="ticks" id="ticks"></div>
  <input type="range" id="yr" min="0" max="7" step="1" value="3" aria-label="Plano">
@@ -206,7 +221,7 @@ function paintFor(m){
 function ensure(m){
  if(map.getSource(m.id))return;
  map.addSource(m.id,{type:'image',url:`${m.iiif}/full/${m.size}/0/default.jpg`,coordinates:corners(m)});
- map.addLayer({id:m.id,type:'raster',source:m.id,paint:{'raster-opacity':0,'raster-opacity-transition':{duration:500},'raster-fade-duration':0}});
+ map.addLayer({id:m.id,type:'raster',source:m.id,paint:{'raster-opacity':0,'raster-opacity-transition':{duration:500},'raster-fade-duration':0}},map.getLayer('fotos-cono')?'fotos-cono':undefined);
 }
 function applyPaint(){
  MAPS.forEach(m=>{ if(!map.getLayer(m.id))return;
@@ -299,7 +314,61 @@ $('bAm').onclick=async()=>{
 };
 
 map.on('error',e=>{ if(e&&e.sourceId&&MAPS.some(m=>m.id===e.sourceId)) flash('No se pudo cargar la imagen desde la Library of Congress. Revisa la conexión y vuelve a intentarlo.'); });
-map.on('load',()=>{ready=true; show(pick(+$('yr').value));});
+
+// fotos y tarjetas del repositorio (tarjetas.json)
+const imgURL=f=>'tarjetas/'+encodeURIComponent(f);
+function cone(lon,lat,deg,r){const k=111320*Math.cos(lat*Math.PI/180),pts=[[lon,lat]];for(let a=deg-30;a<=deg+30;a+=6){const t=a*Math.PI/180;pts.push([lon+Math.sin(t)*r/k,lat+Math.cos(t)*r/110570]);}pts.push([lon,lat]);return pts;}
+let FOTOS=[];
+function openPhoto(p){$('phI').src=imgURL(p.archivo);$('phI').alt=p.titulo;$('phT').textContent=p.titulo;
+ $('phA').textContent=[p.fecha,p.autor||p.editor].filter(Boolean).join(' · ');
+ $('phP').textContent='Ubicación: '+(p.precision||'aproximada')+'.';$('phF').textContent=p.fuente?('Fuente: '+p.fuente+'.'):'';
+ const L=$('phL');L.textContent='';CUR=p;
+ if(p.tipo==='par'){const a=document.createElement('a');a.href='estereoscopio.html#'+p.id;a.textContent='Ver en relieve en el Estereoscopio';a.style.display='block';a.style.marginBottom='10px';L.append(a);}
+ if(p.lat!=null){const sv=document.createElement('a');sv.href=svURL(p);sv.target='_blank';sv.rel='noopener';sv.textContent='Comparar en Google Street View';sv.style.display='block';sv.style.marginBottom='10px';L.append(sv);}
+ const b=document.createElement('button');b.type='button';b.textContent='Ajustar ubicación';b.onclick=()=>startEdit(CUR);L.append(b);
+ $('ph').hidden=false;$('phX').focus();}
+$('phX').onclick=()=>{$('ph').hidden=true;};$('ph').addEventListener('click',e=>{if(e.target.id==='ph')$('ph').hidden=true;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ph').hidden)$('ph').hidden=true;});
+const OV=(()=>{try{return JSON.parse(localStorage.getItem('retromaps-fotos-v1')||'{}')}catch(e){return{}}})();
+const saveOV=()=>{try{localStorage.setItem('retromaps-fotos-v1',JSON.stringify(OV))}catch(e){}};
+const svURL=p=>'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+p.lat.toFixed(6)+','+p.lon.toFixed(6)+(p.rumbo!=null?'&heading='+Math.round(p.rumbo):'');
+let ALL=[];
+function fc(){
+ FOTOS=ALL.filter(x=>x.lat!=null&&x.lon!=null);
+ return[{type:'FeatureCollection',features:FOTOS.map((p,i)=>({type:'Feature',properties:{i,tipo:p.tipo},geometry:{type:'Point',coordinates:[p.lon,p.lat]}}))},
+  {type:'FeatureCollection',features:FOTOS.filter(p=>p.rumbo!=null).map(p=>({type:'Feature',properties:{tipo:p.tipo},geometry:{type:'Polygon',coordinates:[cone(p.lon,p.lat,p.rumbo,140)]}}))}];}
+function refreshFotos(){const[a,b]=fc();map.getSource('fotos').setData(a);map.getSource('conos').setData(b);}
+function addFotos(d){
+ ALL=[...(d.tarjetas||[]).map(x=>({...x,tipo:'par'})),...(d.fotos||[]).map(x=>({...x,tipo:'foto'}))];
+ ALL.forEach(p=>{const o=OV[p.id];if(o)Object.assign(p,o);});
+ const[pts,cones]=fc();
+ map.addSource('fotos',{type:'geojson',data:pts});map.addSource('conos',{type:'geojson',data:cones});
+ map.addLayer({id:'fotos-cono',type:'fill',source:'conos',paint:{'fill-color':['match',['get','tipo'],'par','#a33a2a','#2f6f8f'],'fill-opacity':.25}});
+ map.addLayer({id:'fotos-pt',type:'circle',source:'fotos',paint:{'circle-radius':['interpolate',['linear'],['zoom'],11,4,16,8],'circle-color':['match',['get','tipo'],'par','#a33a2a','#2f6f8f'],'circle-stroke-color':'#fff','circle-stroke-width':2}});
+ map.on('click','fotos-pt',e=>{if(EDIT)return;const f=e.features[0];if(f)openPhoto(FOTOS[f.properties.i]);});
+ map.on('mouseenter','fotos-pt',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','fotos-pt',()=>map.getCanvas().style.cursor='');
+ const nSin=ALL.filter(x=>x.lat==null).length;
+ $('nFotos').textContent='('+FOTOS.length+(nSin?', '+nSin+' sin ubicar':'')+')';}
+// ajustar ubicación de una foto
+let EDIT=null,CUR=null;
+function startEdit(p){$('ph').hidden=true;
+ if(p.lat==null){const c=map.getCenter();p.lat=c.lat;p.lon=c.lng;}
+ const el=document.createElement('div');el.className='corner mid';
+ const mk=new maplibregl.Marker({element:el,draggable:true}).setLngLat([p.lon,p.lat]).addTo(map);
+ mk.on('dragend',()=>{const l=mk.getLngLat();p.lon=+l.lng.toFixed(6);p.lat=+l.lat.toFixed(6);commitEdit();});
+ EDIT={p,mk};map.flyTo({center:[p.lon,p.lat],zoom:Math.max(map.getZoom(),17)});
+ $('editTxt').textContent='«'+p.titulo+'»: arrastra el punto blanco al lugar desde donde se tomó la foto. Luego haz clic en el mapa hacia donde mira la cámara.';
+ $('eMsg').textContent='';$('editBar').hidden=false;}
+function commitEdit(){const p=EDIT.p;OV[p.id]={lat:p.lat,lon:p.lon,rumbo:p.rumbo??null};saveOV();refreshFotos();
+ $('eMsg').textContent='Guardado en este navegador'+(p.rumbo!=null?' · rumbo '+Math.round(p.rumbo)+'°':'')+'.';}
+map.on('click',e=>{if(!EDIT)return;const p=EDIT.p,k=Math.cos(p.lat*Math.PI/180);
+ const b=Math.atan2((e.lngLat.lng-p.lon)*k,e.lngLat.lat-p.lat)*180/Math.PI;p.rumbo=Math.round((b+360)%360);commitEdit();});
+$('eDone').onclick=()=>{if(EDIT){EDIT.mk.remove();EDIT=null;}$('editBar').hidden=true;};
+$('eSV').onclick=()=>{if(EDIT)window.open(svURL(EDIT.p),'_blank','noopener');};
+$('eCopy').onclick=async()=>{if(!EDIT)return;const p=EDIT.p,t=JSON.stringify({id:p.id,lat:p.lat,lon:p.lon,rumbo:p.rumbo??null});
+ try{await navigator.clipboard.writeText(t);$('eMsg').textContent='Copiado: '+t;}catch(e){$('eMsg').textContent=t;}};
+$('chkFotos').addEventListener('change',e=>{const v=e.target.checked?'visible':'none';['fotos-pt','fotos-cono'].forEach(l=>map.getLayer(l)&&map.setLayoutProperty(l,'visibility',v));});
+map.on('load',()=>{fetch('tarjetas.json').then(r=>r.ok?r.json():Promise.reject()).then(addFotos).catch(()=>{$('nFotos').textContent='(solo publicadas en GitHub Pages)';}).finally(()=>{ready=true; show(pick(+$('yr').value));});});
 renderInfo(); renderTicks();
 }
 </script>
