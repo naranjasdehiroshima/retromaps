@@ -118,8 +118,8 @@ a{color:var(--cyan)}
 
   <div class="box" id="tune">
    <h3>Ajuste</h3>
-   <div id="tWiggle"><label for="rate">Duración de cada vista <span id="rateV"></span></label><input type="range" id="rate" min="80" max="1200" step="10" value="450">
-    <label for="soft">Suavidad del paso <span id="softV"></span></label><input type="range" id="soft" min="0" max="100" value="60"></div>
+   <div id="tWiggle"><label for="rate">Duración de cada vista <span id="rateV"></span></label><input type="range" id="rate" min="80" max="1500" step="10" value="700" autocomplete="off">
+    <label for="soft">Suavidad del paso <span id="softV"></span></label><input type="range" id="soft" min="0" max="100" value="60" autocomplete="off"></div>
    <label for="conv">Convergencia <span id="convV">0</span></label><input type="range" id="conv" min="-60" max="60" value="0">
    <label for="vert">Corrección vertical <span id="vertV">0</span></label><input type="range" id="vert" min="-30" max="30" value="0">
    <label for="crop">Recorte de bordes <span id="cropV"></span></label><input type="range" id="crop" min="0" max="12" value="3">
@@ -313,6 +313,11 @@ $('bGyro').onclick=async()=>{try{if(window.DeviceOrientationEvent&&DeviceOrienta
 // controles
 document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 const upd=()=>{$('rateV').textContent=$('rate').value+' ms';$('cropV').textContent=$('crop').value+' %';$('ampV').textContent=$('amp').value+' %';$('softV').textContent=$('soft').value+' %';$('convV').textContent=$('conv').value;$('vertV').textContent=$('vert').value;};
+// velocidad y suavidad: el valor lo pone la página (no el navegador) y se recuerda la elección
+{const P=(()=>{try{return JSON.parse(localStorage.getItem('estereo-parpadeo')||'{}')}catch(e){return{}}})();
+ $('rate').value=P.rate||700;$('soft').value=P.soft!=null?P.soft:60;upd();
+ const keep=()=>{try{localStorage.setItem('estereo-parpadeo',JSON.stringify({rate:+$('rate').value,soft:+$('soft').value}))}catch(e){}};
+ ['rate','soft'].forEach(i=>$(i).addEventListener('change',keep));}
 ['rate','amp','soft'].forEach(i=>$(i).addEventListener('input',upd));
 ['conv','vert','crop'].forEach(i=>$(i).addEventListener('input',()=>{S[i]=+$(i).value;upd();if(geo)build();}));
 $('bAuto').onclick=()=>{S.conv=0;S.vert=0;$('conv').value=0;$('vert').value=0;upd();build();msg('Alineación automática restablecida.');};
