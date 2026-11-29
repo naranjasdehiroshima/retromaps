@@ -62,9 +62,13 @@ a{color:var(--cyan)}
 .gal span{display:block;padding:5px 7px 7px;font-size:13px;line-height:1.3;color:#e5ece7}
 .gal span i{font-style:normal;color:#9db0a6}
 .gal button.on{outline:2px solid var(--red);outline-offset:1px}
+.navb{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:52px;height:52px;min-height:0;padding:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.35);font-size:30px;line-height:1}
+.navb:hover{background:rgba(0,0,0,.8);border-color:#fff}.navb.prev{left:10px}.navb.next{right:10px}
+.fcap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:80vw;text-align:center;color:#ddd;font-size:14px;background:rgba(0,0,0,.55);padding:4px 12px;border-radius:99px}
+.fcap:empty{display:none}
 .full{position:fixed;inset:0;z-index:9;background:#000;display:none;place-items:center}
 .full.on{display:grid}.full canvas{width:100vw;height:100vh;object-fit:contain}
-.full button{position:absolute;right:12px;top:12px;background:#000;color:#fff;border-color:#555}
+.full #bExit{position:absolute;right:12px;top:12px;background:#000;color:#fff;border-color:#555}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.stage{min-height:46vh;position:relative;top:0}h1{font-size:26px}}
 @media(prefers-reduced-motion:reduce){#gl{cursor:default}}
 </style>
@@ -79,6 +83,7 @@ a{color:var(--cyan)}
   <canvas id="view" hidden></canvas>
   <canvas id="gl" hidden aria-label="Vista con profundidad: mueve el puntero o inclina el teléfono"></canvas>
   <span class="tag" id="tag" hidden></span>
+  <button type="button" class="navb prev" data-d="-1" aria-label="Tarjeta anterior" hidden>‹</button><button type="button" class="navb next" data-d="1" aria-label="Tarjeta siguiente" hidden>›</button>
   <div class="drop" id="drop">
    <div>
     <h2>Abre una tarjeta estereoscópica</h2>
@@ -134,7 +139,7 @@ a{color:var(--cyan)}
 
  </aside>
 </main>
-<div class="full" id="full"><canvas id="fullc"></canvas><button type="button" id="bExit">Salir</button></div>
+<div class="full" id="full"><canvas id="fullc"></canvas><button type="button" id="bExit">Salir</button><button type="button" class="navb prev" data-d="-1" aria-label="Tarjeta anterior" hidden>‹</button><button type="button" class="navb next" data-d="1" aria-label="Tarjeta siguiente" hidden>›</button><div class="fcap" id="fcap"></div></div>
 
 <script>
 /*CORE*/
@@ -315,9 +320,12 @@ function save(c,name){const a=document.createElement('a');a.download=name;a.href
 const base=()=>($('fTitle').value||'tarjeta').replace(/[^\w\-áéíóúñ ]+/gi,'').trim().replace(/\s+/g,'_').slice(0,60);
 $('bSaveA').onclick=()=>{const c=canvasOf(Lc.width,Lc.height);c.getContext('2d').putImageData(anaglyph(),0,0);save(c,base()+'_anaglifo.png');};
 $('bSaveP').onclick=()=>{const c=canvasOf(1,1);sbs(c,false);save(c,base()+'_par.png');};
-$('bFull').onclick=async()=>{const f=$('full'),fc=$('fullc');if(mode==='depth'){try{await $('stage').requestFullscreen();}catch(e){msg('Pantalla completa no disponible.');}return;}
- if(mode==='wiggle'||mode==='anaglyph'||mode==='card'){fc.width=view.width;fc.height=view.height;const x=fc.getContext('2d');const tick=()=>{if(!f.classList.contains('on'))return;x.drawImage(view,0,0);requestAnimationFrame(tick);};f.classList.add('on');tick();}
- else{sbs(fc,mode==='cross');f.classList.add('on');}
+// la pantalla completa copia en cada cuadro lo que muestra el visor, así sigue al cambiar de tarjeta o de modo
+function fullTick(){const f=$('full'),fc=$('fullc');if(!f.classList.contains('on'))return;
+ if(fc.width!==view.width||fc.height!==view.height){fc.width=view.width;fc.height=view.height;}
+ if(view.width>1)fc.getContext('2d').drawImage(view,0,0);requestAnimationFrame(fullTick);}
+$('bFull').onclick=async()=>{const f=$('full');if(mode==='depth'){try{await $('stage').requestFullscreen();}catch(e){msg('Pantalla completa no disponible.');}return;}
+ f.classList.add('on');fullTick();
  try{await f.requestFullscreen();await screen.orientation?.lock?.('landscape');}catch(e){}};
 $('bExit').onclick=()=>{$('full').classList.remove('on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});};
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)$('full').classList.remove('on');});
@@ -333,12 +341,19 @@ const st=$('stage');
 st.addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('over');});
 st.addEventListener('dragleave',()=>$('drop').classList.remove('over'));
 st.addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('over');openFile(e.dataTransfer.files[0]);});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('bExit').click();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('bExit').click();
+ if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&CARDS.length&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){e.preventDefault();nav(e.key==='ArrowRight'?1:-1);}});
 upd();
 
 // galería: lee tarjetas.json (solo funciona publicado en un servidor, p. ej. GitHub Pages)
 let CARDS=[],ZONA=null,KNOWN=false;
-function openCard(c){CARDS.forEach(x=>{const b=document.querySelector('[data-id="'+x.id+'"]');if(b)b.classList.toggle('on',x===c);});
+let CURC=null;
+function nav(d){const gal=$('gal');let list=CARDS.filter(c=>{const b=gal.querySelector('[data-id="'+c.id+'"]');return b&&!b.hidden;});if(!list.length)list=CARDS;
+ const i=list.indexOf(CURC),n=list[((i<0?0:i+d)%list.length+list.length)%list.length];openCard(n);
+ const b=gal.querySelector('[data-id="'+n.id+'"]');if(b&&!$('full').classList.contains('on')&&!document.fullscreenElement)b.scrollIntoView({block:'nearest'});}
+document.querySelectorAll('.navb').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();nav(+b.dataset.d);}));
+{let x0=null;const sw=el=>{el.addEventListener('pointerdown',e=>{x0=e.clientX;});el.addEventListener('pointerup',e=>{if(x0!=null&&Math.abs(e.clientX-x0)>60&&CARDS.length)nav(e.clientX<x0?1:-1);x0=null;});};sw($('full'));sw(view);}
+function openCard(c){CURC=c;$('fcap').textContent=c.titulo+(c.fecha?' · '+c.fecha:'');CARDS.forEach(x=>{const b=document.querySelector('[data-id="'+x.id+'"]');if(b)b.classList.toggle('on',x===c);});
  ZONA=c.zona||null;KNOWN=true;load((c.carpeta||'tarjetas')+'/'+encodeURIComponent(c.archivo),'');
  $('fTitle').value=c.titulo;$('fMeta').value=[c.fecha,c.editor,c.numero?'n.º '+c.numero:''].filter(Boolean).join(' · ');
  $('galSrc').textContent='';const a=document.createElement('a');a.href=c.enlace;a.target='_blank';a.rel='noopener';a.textContent='Buscar en la Library of Congress';$('galSrc').append(c.fuente+'. ',a);
@@ -350,7 +365,7 @@ fetch('tarjetas.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()
   const im=document.createElement('img');im.loading='lazy';im.alt='';im.src='miniaturas/'+c.id+'.jpg';im.onerror=()=>{im.onerror=null;im.src=(c.carpeta||'tarjetas')+'/'+encodeURIComponent(c.archivo);};
   const s=document.createElement('span');s.textContent=c.titulo+' ';const i=document.createElement('i');i.textContent=c.fecha;s.append(i);
   b.append(im,s);b.onclick=()=>openCard(c);gal.append(b);});
- $('galBox').hidden=false;$('galN').textContent='('+CARDS.length+')';
+ $('galBox').hidden=false;document.querySelectorAll('.navb').forEach(b=>b.hidden=false);$('galN').textContent='('+CARDS.length+')';
  $('galQ').addEventListener('input',e=>{const q=e.target.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   CARDS.forEach(c=>{const b=gal.querySelector('[data-id="'+c.id+'"]');const t=[c.titulo,c.titulo_original,c.lugar,c.fecha,c.editor].join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');b.hidden=!!q&&!t.includes(q);});});
  const start=CARDS.find(c=>'#'+c.id===location.hash)||CARDS[0];openCard(start);
