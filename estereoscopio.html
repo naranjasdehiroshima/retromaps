@@ -343,7 +343,7 @@ function openCard(c){CARDS.forEach(x=>{const b=document.querySelector('[data-id=
  $('fTitle').value=c.titulo;$('fMeta').value=[c.fecha,c.editor,c.numero?'n.º '+c.numero:''].filter(Boolean).join(' · ');
  $('galSrc').textContent='';const a=document.createElement('a');a.href=c.enlace;a.target='_blank';a.rel='noopener';a.textContent='Buscar en la Library of Congress';$('galSrc').append(c.fuente+'. ',a);
  if(location.hash!=='#'+c.id)history.replaceState(null,'','#'+c.id);}
-fetch('tarjetas.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{
+fetch('tarjetas.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{
  CARDS=(d.tarjetas||[]).filter(c=>c.tipo==='par');if(!CARDS.length)return;
  const gal=$('gal');gal.textContent='';
  CARDS.forEach(c=>{const b=document.createElement('button');b.type='button';b.dataset.id=c.id;

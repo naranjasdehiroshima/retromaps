@@ -371,7 +371,7 @@ $('eSV').onclick=()=>{if(EDIT)window.open(svURL(EDIT.p),'_blank','noopener');};
 $('eCopy').onclick=async()=>{if(!EDIT)return;const p=EDIT.p,t=JSON.stringify({id:p.id,lat:p.lat,lon:p.lon,rumbo:p.rumbo??null});
  try{await navigator.clipboard.writeText(t);$('eMsg').textContent='Copiado: '+t;}catch(e){$('eMsg').textContent=t;}};
 $('chkFotos').addEventListener('change',e=>{const v=e.target.checked?'visible':'none';['fotos-pt','fotos-cono'].forEach(l=>map.getLayer(l)&&map.setLayoutProperty(l,'visibility',v));});
-map.on('load',()=>{fetch('tarjetas.json').then(r=>r.ok?r.json():Promise.reject()).then(addFotos).catch(()=>{$('nFotos').textContent='(solo publicadas en GitHub Pages)';}).finally(()=>{ready=true; show(pick(+$('yr').value));});});
+map.on('load',()=>{fetch('tarjetas.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(addFotos).catch(()=>{$('nFotos').textContent='(solo publicadas en GitHub Pages)';}).finally(()=>{ready=true; show(pick(+$('yr').value));});});
 renderInfo(); renderTicks();
 }
 </script>
