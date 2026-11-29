@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Palimpsesto CDMX</title>
+<title>RetroMaps CDMX</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
@@ -79,9 +79,10 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px;di
 <div id="dream" aria-hidden="true"></div>
 
 <aside class="panel">
- <h1>Palimpsesto CDMX</h1>
+ <h1>RetroMaps CDMX</h1>
  <p class="sub">Planos históricos de la ciudad sobre el mapa actual, de Tenochtitlan a hoy. Prototipo 0.1.</p>
 
+ <p class="small" style="margin:0 0 4px"><a href="estereoscopio.html">Abrir el Estereoscopio: tarjetas de la ciudad en relieve</a></p>
  <div class="card" id="info" aria-live="polite"></div>
 
  <div class="card">
@@ -169,8 +170,8 @@ const TODAY={id:'hoy',year:2026,cert:null,title:'La ciudad actual',auth:'OpenStr
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CERT={doc:'Documentado',aprox:'Aproximado',sueno:'Sueño'};
-const store={get(){try{return JSON.parse(localStorage.getItem('palimpsesto-corners')||'{}')}catch(e){return{}}},
- set(o){try{localStorage.setItem('palimpsesto-corners',JSON.stringify(o))}catch(e){}}};
+const store={get(){try{return JSON.parse(localStorage.getItem('retromaps-corners')||localStorage.getItem('palimpsesto-corners')||'{}')}catch(e){return{}}},
+ set(o){try{localStorage.setItem('retromaps-corners',JSON.stringify(o))}catch(e){}}};
 let saved=store.get();
 
 function box(m){
