@@ -62,6 +62,15 @@ a{color:var(--cyan)}
 .gal span{display:block;padding:5px 7px 7px;font-size:13px;line-height:1.3;color:#e5ece7}
 .gal span i{font-style:normal;color:#9db0a6}
 .gal button.on{outline:2px solid var(--red);outline-offset:1px}
+.mus{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center}
+.mus img,.fmus img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#222;display:block}
+.mus .t{font-weight:600;font-size:14.5px;line-height:1.25}.mus .a{font-size:13px;color:var(--mute)}
+.mus img.spin,.fmus img.spin{animation:spin 1.8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.fmus{position:absolute;left:12px;top:12px;display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.6);color:#ddd;padding:5px 8px 5px 5px;border-radius:99px;max-width:min(560px,70vw);font-size:13px;z-index:3}
+.fmus img{width:38px;height:38px}.fmus span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.fmus button{min-height:32px;padding:0 10px;font-size:13px;background:transparent;color:#fff;border-color:rgba(255,255,255,.35);flex:none}
+.fmus[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.mus img.spin,.fmus img.spin{animation:none}}
 .navb{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:52px;height:52px;min-height:0;padding:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.35);font-size:30px;line-height:1}
 .navb:hover{background:rgba(0,0,0,.8);border-color:#fff}.navb.prev{left:10px}.navb.next{right:10px}
 .fcap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:80vw;text-align:center;color:#ddd;font-size:14px;background:rgba(0,0,0,.55);padding:4px 12px;border-radius:99px}
@@ -103,6 +112,14 @@ a{color:var(--cyan)}
    <div class="gal" id="gal"></div>
    <p class="hint" id="galSrc"></p>
   </div>
+  <div class="box" id="musBox" hidden>
+   <h3>Música de la época</h3>
+   <div class="mus"><img id="mImg" alt=""><div><div class="t" id="mT">Grabaciones mexicanas de 1903 a 1925</div><div class="a" id="mA">National Jukebox, Library of Congress</div></div></div>
+   <div class="row" style="margin-top:10px"><button type="button" id="mOn">Activar música</button><button type="button" id="mNext" disabled>Otra</button></div>
+   <label for="mVol">Volumen <span></span></label><input type="range" id="mVol" min="0" max="100" value="70" autocomplete="off">
+   <label style="justify-content:flex-start;gap:8px;color:var(--ink);font-size:14px"><input type="checkbox" id="mEra" checked style="width:18px;height:18px"> Elegir grabaciones del año de la tarjeta (±5 años)</label>
+   <p class="hint" id="mL"></p>
+  </div>
   <div class="box">
    <h3>Modo de visión</h3>
    <div class="modes" id="modes">
@@ -139,7 +156,7 @@ a{color:var(--cyan)}
 
  </aside>
 </main>
-<div class="full" id="full"><canvas id="fullc"></canvas><button type="button" id="bExit">Salir</button><button type="button" class="navb prev" data-d="-1" aria-label="Tarjeta anterior" hidden>‹</button><button type="button" class="navb next" data-d="1" aria-label="Tarjeta siguiente" hidden>›</button><div class="fcap" id="fcap"></div></div>
+<div class="full" id="full"><canvas id="fullc"></canvas><button type="button" id="bExit">Salir</button><button type="button" class="navb prev" data-d="-1" aria-label="Tarjeta anterior" hidden>‹</button><button type="button" class="navb next" data-d="1" aria-label="Tarjeta siguiente" hidden>›</button><div class="fcap" id="fcap"></div><div class="fmus" id="fmus" hidden><img id="fImg" alt=""><span id="fT"></span><button type="button" id="fPlay">Pausa</button><button type="button" id="fNext">Otra</button></div></div>
 
 <script>
 /*CORE*/
@@ -374,6 +391,40 @@ fetch('tarjetas.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()
  $('galQ').addEventListener('input',e=>{const q=e.target.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   CARDS.forEach(c=>{const b=gal.querySelector('[data-id="'+c.id+'"]');const t=[c.titulo,c.titulo_original,c.lugar,c.fecha,c.editor].join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');b.hidden=!!q&&!t.includes(q);});});
  const start=CARDS.find(c=>'#'+c.id===location.hash)||CARDS[0];openCard(start);
+}).catch(()=>{});
+
+// música: grabaciones del National Jukebox (Library of Congress), servidas desde su web
+const MUS={list:[],audio:new Audio(),on:false,recent:[],fails:0,cur:null};
+MUS.audio.preload='none';
+const prefMus=(()=>{try{return JSON.parse(localStorage.getItem('estereo-musica')||'{}')}catch(e){return{}}})();
+const saveMus=()=>{try{localStorage.setItem('estereo-musica',JSON.stringify({on:MUS.on,vol:+$('mVol').value,era:$('mEra').checked}))}catch(e){}};
+$('mVol').value=prefMus.vol!=null?prefMus.vol:70;$('mEra').checked=prefMus.era!==false;MUS.audio.volume=$('mVol').value/100;
+function cardYear(){const m=CURC&&String(CURC.fecha||'').match(/(1[89]\d\d)/);return m?+m[1]:null;}
+function pickTrack(){const y=cardYear();let c=MUS.list;
+ if($('mEra').checked&&y){for(const r of [5,10,20]){const f=MUS.list.filter(t=>t.anio&&Math.abs(t.anio-y)<=r);if(f.length>=4){c=f;break;}}}
+ const fresh=c.filter(t=>!MUS.recent.includes(t.id));const pool=fresh.length?fresh:c;return pool[Math.floor(Math.random()*pool.length)];}
+function showTrack(t){const who=[...(t.interpretes||[])].join(', ');
+ $('mT').textContent=t.titulo;$('mA').textContent=[t.anio,who].filter(Boolean).join(' · ');
+ [$('mImg'),$('fImg')].forEach(i=>{if(t.etiqueta)i.src=t.etiqueta;i.alt='Etiqueta del disco: '+t.titulo;});
+ $('fT').textContent=t.titulo+(t.anio?' · '+t.anio:'');
+ const L=$('mL');L.textContent='';const a=document.createElement('a');a.href=t.enlace;a.target='_blank';a.rel='noopener';a.textContent='Ficha en la Library of Congress';L.append(a,'. Grabaciones anteriores a 1926: dominio público en EE. UU.');}
+function playTrack(t){if(!t)return;MUS.cur=t;MUS.recent=[t.id,...MUS.recent].slice(0,30);showTrack(t);MUS.audio.src=t.mp3;
+ MUS.audio.play().then(()=>{MUS.fails=0;}).catch(()=>{});}
+function setOn(v){MUS.on=v;$('mOn').textContent=v?'Pausar música':'Activar música';$('mNext').disabled=!v;$('fmus').hidden=!v;$('fPlay').textContent='Pausa';
+ if(v){if(!MUS.cur)playTrack(pickTrack());else MUS.audio.play().catch(()=>{});}else MUS.audio.pause();saveMus();}
+MUS.audio.addEventListener('ended',()=>{if(MUS.on)playTrack(pickTrack());});
+MUS.audio.addEventListener('error',()=>{if(!MUS.on||!MUS.cur)return;if(++MUS.fails<4)setTimeout(()=>playTrack(pickTrack()),800);else msg('No se pudo reproducir la música desde la Library of Congress.');});
+MUS.audio.addEventListener('play',()=>{[$('mImg'),$('fImg')].forEach(i=>i.classList.add('spin'));$('fPlay').textContent='Pausa';});
+MUS.audio.addEventListener('pause',()=>{[$('mImg'),$('fImg')].forEach(i=>i.classList.remove('spin'));$('fPlay').textContent='Seguir';});
+$('mOn').onclick=()=>setOn(!MUS.on);
+$('mNext').onclick=$('fNext').onclick=e=>{e.stopPropagation();playTrack(pickTrack());};
+$('fPlay').onclick=e=>{e.stopPropagation();if(MUS.audio.paused)MUS.audio.play().catch(()=>{});else MUS.audio.pause();};
+$('fmus').addEventListener('pointerdown',e=>e.stopPropagation());$('fmus').addEventListener('pointerup',e=>e.stopPropagation());
+$('mVol').addEventListener('input',()=>{MUS.audio.volume=$('mVol').value/100;});$('mVol').addEventListener('change',saveMus);$('mEra').addEventListener('change',saveMus);
+fetch('musica.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{MUS.list=(d.pistas||[]).filter(t=>t.mp3);if(!MUS.list.length)return;
+ $('musBox').hidden=false;$('mA').textContent=MUS.list.length+' grabaciones · National Jukebox, Library of Congress';
+ // si la última vez estaba activada, arranca con el primer clic (los navegadores no dejan sonar sin un gesto)
+ if(prefMus.on){$('mOn').textContent='Activar música';const go=e=>{if(e.target&&e.target.id==='mOn')return;document.removeEventListener('pointerdown',go);document.removeEventListener('keydown',go);if(!MUS.on)setOn(true);};document.addEventListener('pointerdown',go);document.addEventListener('keydown',go);}
 }).catch(()=>{});
 addEventListener('hashchange',()=>{const c=CARDS.find(x=>'#'+x.id===location.hash);if(c)openCard(c);});
 }
