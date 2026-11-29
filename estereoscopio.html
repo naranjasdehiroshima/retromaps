@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estereoscopio · Palimpsesto CDMX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: un aparato de óptica en una sala a oscuras; preciso, sin adornos.
+IDEA: el estereoscopio Holmes: una tarjeta, dos ojos, y la profundidad que aparece.
+PICTURE: la propia imagen en relieve, grande, en el escenario central.
+COLOUR and TYPE: fondo verde casi negro, tinta clara; acentos rojo y cian del anaglifo; Overpass.
+LAYOUT: escenario a la izquierda, controles en columna a la derecha; en móvil, escenario arriba.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f4ef,#111a16);--ink:light-dark(#13201b,#eaefe8);--mute:light-dark(#56645d,#9db0a6);
+--line:light-dark(#d5dad2,#26362e);--panel:light-dark(#ffffff,#16231d);--stage:light-dark(#1a2520,#0a100d);
+--red:#e0463c;--cyan:#2fb8c9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
+header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:18px max(3vw,16px) 10px}
+h1{font-size:32px;line-height:1.05;margin:0;font-weight:800}
+h1 b{color:var(--red)}h1 i{font-style:normal;color:var(--cyan)}
+header p{margin:0;color:var(--mute);font-size:15px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:0 max(3vw,16px) 24px}
+.stage{position:relative;background:var(--stage);border-radius:8px;min-height:62vh;display:grid;place-items:center;overflow:hidden}
+.stage canvas{max-width:100%;max-height:78vh;display:block}
+#gl{touch-action:none;cursor:grab}
+.drop{position:absolute;inset:16px;border:2px dashed #4b5f55;border-radius:8px;display:grid;place-items:center;text-align:center;color:#cfd9d3;padding:20px}
+.drop.over{border-color:var(--cyan);background:rgba(47,184,201,.08)}
+.drop h2{font-size:26px;margin:0 0 8px;font-weight:800;color:#fff}
+.drop p{margin:4px 0;max-width:46ch}
+.tag{position:absolute;left:12px;top:12px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff}
+.tag.dream{border:1.5px dashed #c9d4ce}
+aside{display:flex;flex-direction:column;gap:12px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+.box h3{font-size:15px;margin:0 0 8px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+button,.btn{font:600 14px Overpass,sans-serif;min-height:44px;padding:0 10px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover,.btn:hover{border-color:var(--ink)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,.btn:focus-within{outline:2px solid var(--cyan);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center}
+.btn input{position:absolute;opacity:0;width:1px;height:1px}
+label{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:8px}
+input[type=range]{width:100%;accent-color:var(--red);height:28px}
+input[type=text],input[type=url]{width:100%;font:16px Overpass,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);margin-top:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto}
+.hint{font-size:13.5px;color:var(--mute);margin:8px 0 0}
+.msg{font-size:13.5px;color:var(--red);min-height:1.2em;margin-top:6px}
+.cards a{display:block;font-size:14px;padding:4px 0;color:var(--ink)}
+.cards a span{color:var(--mute)}
+a{color:var(--cyan)}
+.full{position:fixed;inset:0;z-index:9;background:#000;display:none;place-items:center}
+.full.on{display:grid}.full canvas{width:100vw;height:100vh;object-fit:contain}
+.full button{position:absolute;right:12px;top:12px;background:#000;color:#fff;border-color:#555}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.stage{min-height:46vh}h1{font-size:26px}}
+@media(prefers-reduced-motion:reduce){#gl{cursor:default}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Estere<b>o</b>scop<i>i</i>o</h1>
+ <p>Tarjetas estereoscópicas de la Ciudad de México, en relieve. Parte de Palimpsesto CDMX.</p>
+</header>
+<main>
+ <section class="stage" id="stage" aria-label="Visor">
+  <canvas id="view" hidden></canvas>
+  <canvas id="gl" hidden aria-label="Vista con profundidad: mueve el puntero o inclina el teléfono"></canvas>
+  <span class="tag" id="tag" hidden></span>
+  <div class="drop" id="drop">
+   <div>
+    <h2>Abre una tarjeta estereoscópica</h2>
+    <p>Arrastra aquí la imagen completa de la tarjeta (JPG o PNG), con las dos fotos lado a lado. El visor encuentra las dos mitades y las alinea solo.</p>
+    <p class="hint" style="color:#a9b8b0">Los TIFF solo abren en Safari: si no carga, usa el JPG.</p>
+    <div class="row" style="justify-content:center;margin-top:12px">
+     <label class="btn" style="color:#fff;flex:0 0 auto;margin:0">Elegir archivo<input type="file" id="file" accept="image/*"></label>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <aside>
+  <div class="box">
+   <h3>Modo de visión</h3>
+   <div class="modes" id="modes">
+    <button type="button" data-m="wiggle" disabled>Parpadeo</button>
+    <button type="button" data-m="anaglyph" disabled>Anaglifo</button>
+    <button type="button" data-m="depth" disabled>Profundidad</button>
+    <button type="button" data-m="cross" disabled>Ojos cruzados</button>
+    <button type="button" data-m="viewer" disabled>Visor de cartón</button>
+    <button type="button" data-m="card" disabled>Tarjeta</button>
+   </div>
+   <p class="hint" id="howto">Abre una tarjeta para empezar.</p>
+  </div>
+
+  <div class="box" id="tune">
+   <h3>Ajuste</h3>
+   <div id="tWiggle"><label for="rate">Velocidad del parpadeo <span id="rateV"></span></label><input type="range" id="rate" min="60" max="400" value="130"></div>
+   <label for="conv">Convergencia <span id="convV">0</span></label><input type="range" id="conv" min="-60" max="60" value="0">
+   <label for="vert">Corrección vertical <span id="vertV">0</span></label><input type="range" id="vert" min="-30" max="30" value="0">
+   <label for="crop">Recorte de bordes <span id="cropV"></span></label><input type="range" id="crop" min="0" max="12" value="3">
+   <div id="tDepth" hidden><label for="amp">Intensidad del relieve <span id="ampV"></span></label><input type="range" id="amp" min="0" max="100" value="45">
+    <div class="row" style="margin-top:8px"><button type="button" id="bMap">Ver mapa de profundidad</button><button type="button" id="bGyro">Usar inclinación</button></div></div>
+   <div class="row" style="margin-top:10px"><label class="btn" style="margin:0">Abrir otra<input type="file" id="file2" accept="image/*"></label><button type="button" id="bAuto" disabled>Realinear</button><button type="button" id="bFull" disabled>Pantalla completa</button></div>
+   <div class="row" style="margin-top:8px"><button type="button" id="bSaveA" disabled>Guardar anaglifo</button><button type="button" id="bSaveP" disabled>Guardar par</button></div>
+   <div class="msg" id="msg" role="status"></div>
+  </div>
+
+  <div class="box">
+   <h3>Ficha</h3>
+   <input type="text" id="fTitle" aria-label="Título" placeholder="Título de la tarjeta">
+   <input type="text" id="fMeta" aria-label="Fecha y editor" placeholder="Fecha · editor (p. ej. 1901 · Underwood & Underwood)">
+   <p class="hint">La profundidad sale de comparar las dos fotos: es una estimación, por eso se marca como inferida.</p>
+  </div>
+
+  <div class="box cards">
+   <h3>Tarjetas de tu carpeta</h3>
+   <a href="https://www.loc.gov/item/2021636543/" target="_blank" rel="noopener">In the Alameda, Mexico City's beautiful park <span>· 1901, Underwood & Underwood</span></a>
+   <a href="https://www.loc.gov/search/?q=First+San+Francisco+St.+House+of+Tiles" target="_blank" rel="noopener">First San Francisco St., showing House of Tiles <span>· 1906</span></a>
+   <a href="https://www.loc.gov/search/?q=Palace+of+Chepultepec+City+of+Mexico" target="_blank" rel="noopener">Palace of Chapultepec, City of Mexico <span>· 1906</span></a>
+   <p class="hint">Library of Congress, sin restricciones conocidas de publicación.</p>
+  </div>
+ </aside>
+</main>
+<div class="full" id="full"><canvas id="fullc"></canvas><button type="button" id="bExit">Salir</button></div>
+
+<script>
+/*CORE*/
+function toGray(data,w,h){const g=new Float32Array(w*h);for(let i=0,j=0;i<g.length;i++,j+=4)g[i]=.299*data[j]+.587*data[j+1]+.114*data[j+2];return g;}
+function colStd(g,w,h,x0,x1,y0,y1){const out=new Float32Array(x1-x0);for(let x=x0;x<x1;x++){let s=0,s2=0,n=y1-y0;for(let y=y0;y<y1;y++){const v=g[y*w+x];s+=v;s2+=v*v;}const m=s/n;out[x-x0]=Math.sqrt(Math.max(0,s2/n-m*m));}return out;}
+function rowStd(g,w,h,x0,x1,y0,y1){const out=new Float32Array(y1-y0);for(let y=y0;y<y1;y++){let s=0,s2=0,n=x1-x0;for(let x=x0;x<x1;x++){const v=g[y*w+x];s+=v;s2+=v*v;}const m=s/n;out[y-y0]=Math.sqrt(Math.max(0,s2/n-m*m));}return out;}
+function smooth(a,r){const o=new Float32Array(a.length);for(let i=0;i<a.length;i++){let s=0,n=0;for(let k=-r;k<=r;k++){const j=i+k;if(j>=0&&j<a.length){s+=a[j];n++;}}o[i]=s/n;}return o;}
+function findSplit(g,w,h){const cs=smooth(colStd(g,w,h,0,w,0,h),3);let best=Math.round(w/2),bv=Infinity;for(let x=Math.round(w*.42);x<Math.round(w*.58);x++)if(cs[x]<bv){bv=cs[x];best=x;}return best;}
+function span(p){let mn=Infinity,mx=-Infinity;for(const v of p){if(v<mn)mn=v;if(v>mx)mx=v;}const t=mn+.3*(mx-mn);let a=0,b=p.length-1;while(a<b&&p[a]<t)a++;while(b>a&&p[b]<t)b--;return[a,b+1];}
+function findBox(g,w,h,x0,x1){const cs=smooth(colStd(g,w,h,x0,x1,0,h),2);const[a,b]=span(cs);const rs=smooth(rowStd(g,w,h,x0+a,x0+b,0,h),2);const[c,d]=span(rs);return{x:x0+a,y:c,w:b-a,h:d-c};}
+function crop(g,w,b){const o=new Float32Array(b.w*b.h);for(let y=0;y<b.h;y++)for(let x=0;x<b.w;x++)o[y*b.w+x]=g[(b.y+y)*w+b.x+x];return o;}
+// busca el desplazamiento (dx,dy) de R respecto a L que minimiza la diferencia en la zona central
+function register(L,R,w,h,maxX,maxY){let best={dx:0,dy:0,e:Infinity};const m=Math.round(Math.min(w,h)*.18);
+ for(let dy=-maxY;dy<=maxY;dy++)for(let dx=-maxX;dx<=maxX;dx++){let e=0,n=0;
+  for(let y=m;y<h-m;y+=2){const yr=y+dy;if(yr<0||yr>=h)continue;for(let x=m;x<w-m;x+=2){const xr=x+dx;if(xr<0||xr>=w)continue;e+=Math.abs(L[y*w+x]-R[yr*w+xr]);n++;}}
+  if(n){e/=n;if(e<best.e)best={dx,dy,e};}}
+ return best;}
+function boxSum(src,w,h,r){const I=new Float64Array((w+1)*(h+1));for(let y=0;y<h;y++){let s=0;for(let x=0;x<w;x++){s+=src[y*w+x];I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+s;}}
+ const o=new Float32Array(w*h);for(let y=0;y<h;y++){const y0=Math.max(0,y-r),y1=Math.min(h,y+r+1);for(let x=0;x<w;x++){const x0=Math.max(0,x-r),x1=Math.min(w,x+r+1);
+  o[y*w+x]=(I[y1*(w+1)+x1]-I[y0*(w+1)+x1]-I[y1*(w+1)+x0]+I[y0*(w+1)+x0])/((y1-y0)*(x1-x0));}}return o;}
+// disparidad por bloques: d>0 = más cerca que el plano de convergencia
+function disparity(L,R,w,h,D,r){const best=new Float32Array(w*h).fill(Infinity),disp=new Float32Array(w*h),diff=new Float32Array(w*h);
+ for(let d=-D;d<=D;d++){for(let y=0;y<h;y++)for(let x=0;x<w;x++){const xr=Math.min(w-1,Math.max(0,x-d));diff[y*w+x]=Math.abs(L[y*w+x]-R[y*w+xr]);}
+  const c=boxSum(diff,w,h,r);for(let i=0;i<c.length;i++)if(c[i]<best[i]){best[i]=c[i];disp[i]=d;}}
+ let s=boxSum(disp,w,h,Math.max(3,r+2));s=boxSum(s,w,h,Math.max(3,r+2));
+ const out=new Uint8Array(w*h);for(let i=0;i<out.length;i++)out[i]=Math.round(Math.min(1,Math.max(0,(s[i]+D)/(2*D)))*255);return out;}
+/*ENDCORE*/
+{
+const $=id=>document.getElementById(id);
+const view=$('view'),vctx=view.getContext('2d'),glc=$('gl');
+let card=null,geo=null,Lc=null,Rc=null,mode=null,timer=null,depthTex=null,raf=0,showMap=false,gyro=null,dirty=true;
+const S={conv:0,vert:0,crop:3};
+const HOW={wiggle:'Las dos vistas se alternan: el cerebro lee el movimiento como profundidad. No hace falta nada más.',
+ anaglyph:'Ponte lentes rojo/cian (rojo en el ojo izquierdo).',
+ depth:'Mueve el puntero sobre la imagen o inclina el teléfono. El relieve se calcula a partir de la diferencia entre las dos fotos.',
+ cross:'Cruza la vista hasta que las dos imágenes se fundan en una tercera, en el centro.',
+ viewer:'Pantalla completa con el teléfono en horizontal, dentro de un visor de cartón: cada ojo ve su foto, como en el estereoscopio original.',
+ card:'La tarjeta completa, con las dos mitades detectadas (rojo: ojo izquierdo, cian: ojo derecho).'};
+const msg=t=>{$('msg').textContent=t||'';};
+
+function canvasOf(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+function load(src,name){
+ msg('Cargando…');const img=new Image();
+ img.onload=()=>{try{prepare(img);if(name)$('fTitle').value=name;msg(geo.warn?'Las dos mitades no se parecen: puede que no sea una tarjeta estereoscópica, sino una foto sencilla.':'');setMode(mode&&mode!=='card'?mode:'wiggle');}catch(e){msg('No se pudo analizar la imagen: '+e.message);}};
+ img.onerror=()=>msg('El navegador no pudo abrir ese archivo. Si es TIFF, prueba con la versión JPG.');
+ img.src=src;}
+function prepare(img){
+ const sc=Math.min(1,2400/img.naturalWidth);card=canvasOf(Math.round(img.naturalWidth*sc),Math.round(img.naturalHeight*sc));
+ card.getContext('2d').drawImage(img,0,0,card.width,card.height);
+ const k=600/card.width,w=600,h=Math.round(card.height*k),sm=canvasOf(w,h),sx=sm.getContext('2d');sx.drawImage(card,0,0,w,h);
+ const g=toGray(sx.getImageData(0,0,w,h).data,w,h);
+ const split=findSplit(g,w,h);let bl=findBox(g,w,h,0,split),br=findBox(g,w,h,split,w);
+ const bw=Math.min(bl.w,br.w),bh=Math.min(bl.h,br.h);
+ bl={x:bl.x+((bl.w-bw)>>1),y:bl.y+((bl.h-bh)>>1),w:bw,h:bh};br={x:br.x+((br.w-bw)>>1),y:br.y+((br.h-bh)>>1),w:bw,h:bh};
+ const reg=register(crop(g,w,bl),crop(g,w,br),bw,bh,Math.round(bw*.08),Math.round(bh*.06));
+ geo={k,split,bl,br,dx:reg.dx,dy:reg.dy};
+ {const Lg=crop(g,w,bl);let mu=0;for(const v of Lg)mu+=v;mu/=Lg.length;let dev=0;for(const v of Lg)dev+=Math.abs(v-mu);dev/=Lg.length;
+  geo.warn=dev>0&&reg.e>dev*.6;}
+ S.conv=0;S.vert=0;['conv','vert'].forEach(i=>$(i).value=0);
+ $('drop').hidden=true;document.querySelectorAll('#modes button,#bAuto,#bFull,#bSaveA,#bSaveP').forEach(b=>b.disabled=false);
+ build();}
+function build(){
+ const {k,bl,br}=geo,inv=1/k,m=S.crop/100;
+ const w=Math.round(bl.w*inv*(1-2*m)),h=Math.round(bl.h*inv*(1-2*m));
+ const lx=(bl.x*inv)+bl.w*inv*m,ly=(bl.y*inv)+bl.h*inv*m;
+ const rx=lx+(br.x-bl.x+geo.dx)*inv+S.conv,ry=ly+(br.y-bl.y+geo.dy)*inv+S.vert;
+ Lc=canvasOf(w,h);Lc.getContext('2d').drawImage(card,lx,ly,w,h,0,0,w,h);
+ Rc=canvasOf(w,h);Rc.getContext('2d').drawImage(card,rx,ry,w,h,0,0,w,h);
+ dirty=true;render();}
+
+function setMode(m){mode=m;
+ document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+ $('howto').textContent=HOW[m];$('tWiggle').hidden=m!=='wiggle';$('tDepth').hidden=m!=='depth';
+ render();}
+function stop(){clearInterval(timer);timer=null;cancelAnimationFrame(raf);raf=0;}
+function tag(t,dream){const e=$('tag');e.hidden=!t;e.textContent=t||'';e.classList.toggle('dream',!!dream);}
+function render(){ if(!Lc)return; stop(); const w=Lc.width,h=Lc.height;
+ view.hidden=mode==='depth';glc.hidden=mode!=='depth';
+ if(mode==='wiggle'){view.width=w;view.height=h;let f=0;const draw=()=>{vctx.drawImage(f++%2?Rc:Lc,0,0);};draw();timer=setInterval(draw,+$('rate').value);tag('Documento: las dos fotos originales');}
+ else if(mode==='anaglyph'){view.width=w;view.height=h;view.getContext('2d').putImageData(anaglyph(),0,0);tag('Documento: las dos fotos originales');}
+ else if(mode==='cross'){sbs(view,true);tag('Documento: las dos fotos originales');}
+ else if(mode==='viewer'){sbs(view,false);tag('Documento: las dos fotos originales');}
+ else if(mode==='card'){view.width=card.width;view.height=card.height;vctx.drawImage(card,0,0);const inv=1/geo.k;vctx.lineWidth=Math.max(3,card.width/300);
+  vctx.strokeStyle='#e0463c';vctx.strokeRect(geo.bl.x*inv,geo.bl.y*inv,geo.bl.w*inv,geo.bl.h*inv);
+  vctx.strokeStyle='#2fb8c9';vctx.strokeRect((geo.br.x+geo.dx)*inv,(geo.br.y+geo.dy)*inv,geo.br.w*inv,geo.br.h*inv);tag('Tarjeta completa');}
+ else if(mode==='depth'){depthMode();tag('Relieve inferido a partir del par',true);}
+}
+function anaglyph(){const w=Lc.width,h=Lc.height,a=Lc.getContext('2d').getImageData(0,0,w,h),b=Rc.getContext('2d').getImageData(0,0,w,h),o=new ImageData(w,h);
+ for(let i=0;i<a.data.length;i+=4){const l=.299*a.data[i]+.587*a.data[i+1]+.114*a.data[i+2],r=.299*b.data[i]+.587*b.data[i+1]+.114*b.data[i+2];o.data[i]=l;o.data[i+1]=r;o.data[i+2]=r;o.data[i+3]=255;}return o;}
+function sbs(c,crossed){const w=Lc.width,h=Lc.height,gap=Math.round(w*.04);c.width=w*2+gap;c.height=h;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,h);
+ x.drawImage(crossed?Rc:Lc,0,0);x.drawImage(crossed?Lc:Rc,w+gap,0);}
+
+// profundidad con WebGL
+let gl=null,prog=null,uOff,uFocus,uMap;
+function initGL(){if(gl)return true;gl=glc.getContext('webgl');if(!gl){msg('Este navegador no tiene WebGL.');return false;}
+ const vs='attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+ const fs='precision mediump float;varying vec2 v;uniform sampler2D img,dep;uniform vec2 off;uniform float focus,map;void main(){float d=texture2D(dep,v).r;vec2 uv=clamp(v-off*(d-focus),0.,1.);vec4 c=texture2D(img,uv);vec4 m=vec4(mix(vec3(.08,.14,.18),vec3(.75,.93,.97),d),1.);gl_FragColor=mix(c,m,map);}';
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o;};
+ prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);gl.useProgram(prog);
+ const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ const loc=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+ uOff=gl.getUniformLocation(prog,'off');uFocus=gl.getUniformLocation(prog,'focus');uMap=gl.getUniformLocation(prog,'map');
+ gl.uniform1i(gl.getUniformLocation(prog,'img'),0);gl.uniform1i(gl.getUniformLocation(prog,'dep'),1);return true;}
+function tex(unit,src,w,h,lum){gl.activeTexture(gl.TEXTURE0+unit);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+ for(const p of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ if(lum){gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,w,h,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,src);}else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);}
+let ptr={x:0,y:0},t0=performance.now(),idle=true;
+function depthMode(){if(!initGL())return;
+ if(dirty){msg('Calculando el relieve…');
+  setTimeout(()=>{const w=Math.min(360,Lc.width),h=Math.round(Lc.height*w/Lc.width),a=canvasOf(w,h),b=canvasOf(w,h);
+   a.getContext('2d').drawImage(Lc,0,0,w,h);b.getContext('2d').drawImage(Rc,0,0,w,h);
+   const ga=toGray(a.getContext('2d').getImageData(0,0,w,h).data,w,h),gb=toGray(b.getContext('2d').getImageData(0,0,w,h).data,w,h);
+   const d=disparity(ga,gb,w,h,Math.max(6,Math.round(w*.05)),4);
+   glc.width=Lc.width;glc.height=Lc.height;gl.viewport(0,0,glc.width,glc.height);
+   tex(0,Lc);tex(1,d,w,h,true);dirty=false;msg('');loop();},20);}
+ else loop();}
+function loop(){const amp=$('amp').value/100*.05;let ox=ptr.x,oy=ptr.y;
+ if(gyro){ox=gyro.x;oy=gyro.y;}else if(idle&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const t=(performance.now()-t0)/1000;ox=Math.sin(t*.7)*.8;oy=Math.cos(t*.5)*.35;}
+ gl.uniform2f(uOff,ox*amp,oy*amp*.6);gl.uniform1f(uFocus,.5);gl.uniform1f(uMap,showMap?1:0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+ if(mode==='depth')raf=requestAnimationFrame(loop);}
+glc.addEventListener('pointermove',e=>{const r=glc.getBoundingClientRect();ptr={x:((e.clientX-r.left)/r.width-.5)*2,y:((e.clientY-r.top)/r.height-.5)*2};idle=false;});
+glc.addEventListener('pointerleave',()=>{idle=true;t0=performance.now();});
+$('bMap').onclick=()=>{showMap=!showMap;$('bMap').classList.toggle('on',showMap);};
+$('bGyro').onclick=async()=>{try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted')throw new Error('permiso denegado');}
+ window.addEventListener('deviceorientation',e=>{if(e.gamma==null)return;gyro={x:Math.max(-1,Math.min(1,e.gamma/30)),y:Math.max(-1,Math.min(1,(e.beta-45)/30))};});$('bGyro').classList.add('on');msg('Inclina el teléfono.');}catch(e){msg('No se pudo usar la inclinación: '+e.message);}};
+
+// controles
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+const upd=()=>{$('rateV').textContent=$('rate').value+' ms';$('cropV').textContent=$('crop').value+' %';$('ampV').textContent=$('amp').value+' %';$('convV').textContent=$('conv').value;$('vertV').textContent=$('vert').value;};
+['rate','amp'].forEach(i=>$(i).addEventListener('input',()=>{upd();if(i==='rate'&&mode==='wiggle')render();}));
+['conv','vert','crop'].forEach(i=>$(i).addEventListener('input',()=>{S[i]=+$(i).value;upd();if(geo)build();}));
+$('bAuto').onclick=()=>{S.conv=0;S.vert=0;$('conv').value=0;$('vert').value=0;upd();build();msg('Alineación automática restablecida.');};
+function save(c,name){const a=document.createElement('a');a.download=name;a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();}
+const base=()=>($('fTitle').value||'tarjeta').replace(/[^\w\-áéíóúñ ]+/gi,'').trim().replace(/\s+/g,'_').slice(0,60);
+$('bSaveA').onclick=()=>{const c=canvasOf(Lc.width,Lc.height);c.getContext('2d').putImageData(anaglyph(),0,0);save(c,base()+'_anaglifo.png');};
+$('bSaveP').onclick=()=>{const c=canvasOf(1,1);sbs(c,false);save(c,base()+'_par.png');};
+$('bFull').onclick=async()=>{const f=$('full'),fc=$('fullc');if(mode==='depth'){try{await $('stage').requestFullscreen();}catch(e){msg('Pantalla completa no disponible.');}return;}
+ if(mode==='wiggle'||mode==='anaglyph'||mode==='card'){fc.width=view.width;fc.height=view.height;const x=fc.getContext('2d');const tick=()=>{if(!f.classList.contains('on'))return;x.drawImage(view,0,0);requestAnimationFrame(tick);};f.classList.add('on');tick();}
+ else{sbs(fc,mode==='cross');f.classList.add('on');}
+ try{await f.requestFullscreen();await screen.orientation?.lock?.('landscape');}catch(e){}};
+$('bExit').onclick=()=>{$('full').classList.remove('on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)$('full').classList.remove('on');});
+
+// entrada de archivos
+const clean=n=>n.replace(/^\._/,'').replace(/\.(jpe?g|png|tiff?|webp)$/i,'').replace(/\.TIF$/i,'').trim();
+function openFile(f){if(!f)return;if(!/^image\//.test(f.type)&&!/\.(tiff?|jpe?g|png|webp)$/i.test(f.name)){msg('Ese archivo no parece una imagen.');return;}
+ if(f.name.startsWith('._')){msg('Ese es un archivo oculto de macOS (empieza por "._"). Abre el que tiene el mismo nombre sin "._".');return;}
+ load(URL.createObjectURL(f),clean(f.name));}
+$('file').onchange=e=>openFile(e.target.files[0]);
+$('file2').onchange=e=>openFile(e.target.files[0]);
+const st=$('stage');
+st.addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('over');});
+st.addEventListener('dragleave',()=>$('drop').classList.remove('over'));
+st.addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('over');openFile(e.dataTransfer.files[0]);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('bExit').click();});
+upd();
+}
+</script>
+</body>
+</html>

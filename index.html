@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palimpsesto CDMX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+/*
+VOICE: archivo sereno, preciso; la duda se muestra, no se esconde.
+IDEA: la leyenda de un plano antiguo: margen con cartela, escala de tiempo, sellos de certeza.
+PICTURE: el mapa a pantalla completa con el plano histórico superpuesto.
+COLOUR and TYPE: tinta #13242e, papel #fbfbf2, lago #2f6f8f, tezontle #a33a2a; Overpass.
+LAYOUT: mapa full bleed, cartela a la izquierda, línea de tiempo abajo; en móvil la cartela baja.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e9efe9);--mute:light-dark(#5b6a70,#9fb0b5);
+--line:light-dark(#d9dccf,#24414f);--lake:#2f6f8f;--tez:#a33a2a;--panel:light-dark(rgba(251,251,242,.96),rgba(13,28,36,.94))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Overpass,system-ui,sans-serif;overflow:hidden}
+#map{position:fixed;inset:0}
+#dream{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .8s;
+ background:radial-gradient(ellipse at center,transparent 35%,rgba(240,236,225,.55) 100%);backdrop-filter:blur(1.2px)}
+#dream.on{opacity:1}
+.panel{position:fixed;left:16px;top:16px;bottom:118px;width:350px;background:var(--panel);border:1px solid var(--line);
+ border-radius:6px;padding:18px 18px 14px;overflow-y:auto;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:2}
+h1{font-weight:800;font-size:30px;line-height:1.05;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.card{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.year{font-size:44px;font-weight:800;line-height:1;color:var(--tez)}
+.mtitle{font-weight:600;font-size:17px;line-height:1.25;margin:6px 0 2px}
+.auth{color:var(--mute);font-size:14px}
+.note{font-size:14px;margin:8px 0}
+.seal{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;border:1.5px solid}
+.seal.doc{color:var(--lake);border-color:var(--lake)}
+.seal.aprox{color:#9a6b12;border-color:#c9952e}
+.seal.sueno{color:var(--mute);border-color:var(--mute);border-style:dashed}
+a{color:var(--lake)}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+input[type=range]{width:100%;accent-color:var(--tez);height:28px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{font:600 14px Overpass,sans-serif;min-height:40px;padding:0 14px;border-radius:5px;border:1px solid var(--line);
+ background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--tez);outline-offset:2px}
+input[type=url]{width:100%;font:16px Overpass,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:5px;background:transparent;color:var(--ink)}
+.legend div{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:13.5px}
+.legend .seal{flex:none}
+.msg{font-size:13px;color:var(--tez);min-height:1em;margin-top:6px}
+.small{font-size:13px;color:var(--mute)}
+details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px;display:flex;align-items:center}
+/* timeline */
+.time{position:fixed;left:16px;right:16px;bottom:16px;height:88px;background:var(--panel);border:1px solid var(--line);border-radius:6px;
+ padding:10px 22px 0;z-index:2;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.ticks{position:relative;height:34px}
+.tick{position:absolute;transform:translateX(-50%);bottom:0;background:none;border:0;padding:0 2px;min-height:34px;font-size:12px;
+ color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;cursor:pointer}
+.tick::after{content:"";width:2px;height:10px;background:currentColor;margin-top:2px}
+.tick.active{color:var(--tez);font-weight:800}
+.tick.doc::after{background:var(--lake)}.tick.sueno::after{background:none;border-left:2px dashed currentColor}
+.corner{width:18px;height:18px;border-radius:50%;background:var(--tez);border:3px solid #fff;box-shadow:0 0 0 1px var(--tez);cursor:grab}
+.corner.mid{background:#fff;border-color:var(--tez);width:24px;height:24px}
+@media(max-width:700px){
+ .panel{left:8px;right:8px;width:auto;top:auto;bottom:104px;max-height:46vh;padding:14px}
+ h1{font-size:24px}.year{font-size:34px}
+ .time{left:8px;right:8px;bottom:8px;height:86px;padding:8px 14px 0}
+ .tick span{display:none}.tick.active span{display:inline}
+}
+@media(prefers-reduced-motion:reduce){#dream{transition:none}}
+</style>
+</head>
+<body>
+<div id="map" role="region" aria-label="Mapa de la Ciudad de México con planos históricos"></div>
+<div id="dream" aria-hidden="true"></div>
+
+<aside class="panel">
+ <h1>Palimpsesto CDMX</h1>
+ <p class="sub">Planos históricos de la ciudad sobre el mapa actual, de Tenochtitlan a hoy. Prototipo 0.1.</p>
+
+ <div class="card" id="info" aria-live="polite"></div>
+
+ <div class="card">
+  <label for="op">Transparencia del plano</label>
+  <input type="range" id="op" min="0" max="100" value="80">
+  <div class="row" style="margin-top:6px">
+   <button id="bStreets" class="on" type="button">Calles</button>
+   <button id="bSat" type="button">Satélite</button>
+   <button id="bCal" type="button" title="Arrastra las esquinas para ajustar el plano">Ajustar plano</button>
+  </div>
+  <div id="calBox" hidden>
+   <p class="small">Arrastra las cuatro esquinas (rojo) o el centro (blanco) hasta que las calles coincidan. Se guarda en este navegador.</p>
+   <div class="row">
+    <button id="bCopy" type="button">Copiar coordenadas</button>
+    <button id="bReset" type="button">Restablecer</button>
+   </div>
+  </div>
+  <div class="msg" id="msg"></div>
+ </div>
+
+ <div class="card legend">
+  <div><span class="seal doc">Documentado</span><span>Plano levantado con medidas: sirve para comparar calles y manzanas.</span></div>
+  <div><span class="seal aprox">Aproximado</span><span>Plano manuscrito o pictórico: la forma general es fiable, las distancias no.</span></div>
+  <div><span class="seal sueno">Sueño</span><span>Vista simbólica o en perspectiva: atmósfera, no medida. El mapa se nubla.</span></div>
+ </div>
+
+ <details class="card">
+  <summary>Añadir un plano georreferenciado (Allmaps)</summary>
+  <p class="small">Georreferencia un plano IIIF en <a href="https://editor.allmaps.org" target="_blank" rel="noopener">editor.allmaps.org</a> y pega aquí la URL de su anotación (annotations.allmaps.org/…). Se deforma con precisión sobre el mapa.</p>
+  <input type="url" id="amUrl" placeholder="https://annotations.allmaps.org/maps/…">
+  <div class="row" style="margin-top:8px"><button id="bAm" type="button">Añadir</button></div>
+  <div class="msg" id="amMsg"></div>
+ </details>
+
+ <details class="card">
+  <summary>Qué falta (siguientes capas)</summary>
+  <p class="small">Hueco grande en el XIX: García Conde 1793/1807, plano de la Comisión del Valle 1857, Debray 1886 y los planos oficiales de 1891 y 1900, que están en la Mapoteca Orozco y Berra, el Archivo Histórico de la CDMX y la colección Rumsey. Después vienen las fotos ancla colocadas en su punto de vista y el modo 3D por manzanas.</p>
+ </details>
+ <p class="small" style="margin-top:12px">Imágenes: Library of Congress, Geography and Map Division (dominio público). Mapa base © OpenStreetMap, © CARTO, Esri.</p>
+</aside>
+
+<nav class="time" aria-label="Línea de tiempo">
+ <div class="ticks" id="ticks"></div>
+ <input type="range" id="yr" min="1520" max="2026" value="1794" aria-label="Año">
+</nav>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+{
+const LOC='https://tile.loc.gov/image-services/iiif/service:';
+// rot: grados en sentido horario hacia donde apunta el "arriba" del plano respecto al norte
+const MAPS=[
+ {id:'m1565',year:1565,cert:'sueno',title:'Plano de la ciudad de México (Temistitan)',auth:'Giacomo Gastaldi, Venecia, ca. 1565',
+  iiif:LOC+'gmd:gmd4:g4414:g4414m:ct011978',size:'pct:25',w:4812,h:3484,
+  place:[-99.133,19.437,7,0],link:'https://www.loc.gov/item/2017590024/',
+  note:'La ciudad-isla en el lago, en la tradición del plano de Núremberg de 1524 que acompañó las cartas de Cortés. Es simbólico: muestra cómo se imaginaba Tenochtitlan en Europa, no cómo medía.'},
+ {id:'m1720',year:1720,cert:'aprox',title:'Plano de la ciudad de México',auth:'Antonio Álvarez y Miguel Rivera, 1720',
+  iiif:LOC+'gdc:gdcwdl:wd:l_:02:96:7:wdl_02967:img_0802_flat',size:'pct:50',w:2632,h:1755,
+  place:[-99.1335,19.4330,3.2,0],link:'https://www.loc.gov/item/2021668414/',
+  note:'Lo hizo el gobierno de la ciudad para organizar la recolección de basura. Muestra el centro con nombres de calles, plazas, hospitales, arcos y columnas. Original en el CEHM Carso.'},
+ {id:'m1778',year:1778,cert:'aprox',title:'Plano de la nobilísima ciudad de México',auth:'Ildefonso de Iniesta Bejarano / Manuel de Villavicencio, 1778',
+  iiif:LOC+'gmd:gmd4:g4414:g4414m:ct008428',size:'pct:25',w:10206,h:6951,
+  place:[-99.135,19.433,6,0],link:'https://www.loc.gov/item/2018593089/',
+  note:'Manuscrito acuarelado, con el relieve dibujado y con índices de barrios y edificios. La orientación inicial es provisional: hay que verificarla y ajustarla.'},
+ {id:'m1794',year:1794,cert:'doc',title:'Plano ichnográfico de la ciudad de México',auth:'Ignacio Castera; copia de Manuel Ignacio de Jesús del Águila, 1794',
+  iiif:LOC+'gmd:gmd4:g4414:g4414m:ct000338',size:'pct:25',w:6792,h:4904,
+  place:[-99.135,19.432,6,90],link:'https://www.loc.gov/item/00560609/',
+  note:'Con el norte a la izquierda (ya girado aquí). Lo encargó el virrey Revillagigedo para su plan de mejoras: colores según el estado de calles y casas, y datos de drenaje. Escala aprox. 1:15 000.'},
+ {id:'m1906',year:1906,cert:'sueno',title:'Plano perspectivo de la ciudad y del valle de México',auth:'H. Wellge, Milwaukee, 1906',
+  iiif:LOC+'gmd:gmd4:g4414:g4414m:ct011649',size:'pct:25',w:12323,h:6351,
+  place:[-99.14,19.43,24,0],link:'https://www.loc.gov/resource/g4414m.ct011649/',
+  note:'Vista aérea panorámica a vuelo de pájaro, sin escala. Sobre el mapa solo da atmósfera; sirve más para imaginar alturas y volúmenes.'},
+ {id:'m1907',year:1907,cert:'doc',title:'Plano de la Ciudad de México',auth:'Compañía Litográfica y Tipográfica, 1907',
+  iiif:LOC+'gmd:gmd4:g4414:g4414m:ct003604',size:'pct:12.5',w:16506,h:12598,
+  place:[-99.145,19.428,14,0],link:'https://www.loc.gov/item/2012592176/',
+  note:'La ciudad porfiriana con sus colonias nuevas. Es un plano medido: el mejor punto de partida para calibrar con precisión.'},
+ {id:'m1917',year:1917,cert:'doc',title:'Plano de la Ciudad de México',auth:'Compañía Litográfica y Tipográfica, 1917',
+  iiif:LOC+'gmd:gmd4:g4414:g4414m:ct003605',size:'pct:12.5',w:16944,h:12657,
+  place:[-99.145,19.428,14,0],link:'https://www.loc.gov/item/2012592177/',
+  note:'La ciudad tras la Revolución. Incluye un recuadro de la Colonia Manuel Romero Rubio.'}
+];
+const TODAY={id:'hoy',year:2026,cert:null,title:'La ciudad actual',auth:'OpenStreetMap / imagen satelital',
+  note:'Sin plano histórico. Mueve la línea de tiempo hacia atrás para ver cómo era.'};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CERT={doc:'Documentado',aprox:'Aproximado',sueno:'Sueño'};
+const store={get(){try{return JSON.parse(localStorage.getItem('palimpsesto-corners')||'{}')}catch(e){return{}}},
+ set(o){try{localStorage.setItem('palimpsesto-corners',JSON.stringify(o))}catch(e){}}};
+let saved=store.get();
+
+function box(m){
+ const [cx,cy,wKm,rot]=m.place, hKm=wKm*m.h/m.w, t=rot*Math.PI/180;
+ const kx=111.32*Math.cos(cy*Math.PI/180), ky=110.57;
+ return [[-1,1],[1,1],[1,-1],[-1,-1]].map(([sx,sy])=>{
+  const x=sx*wKm/2,y=sy*hKm/2;
+  const ex=x*Math.cos(t)+y*Math.sin(t), ny=-x*Math.sin(t)+y*Math.cos(t);
+  return [+(cx+ex/kx).toFixed(6),+(cy+ny/ky).toFixed(6)];
+ });
+}
+const corners=m=>saved[m.id]||box(m);
+
+const map=new maplibregl.Map({container:'map',center:[-99.1332,19.4326],zoom:13.6,maxPitch:60,attributionControl:{compact:true},
+ style:{version:8,sources:{
+  streets:{type:'raster',tileSize:256,attribution:'© OpenStreetMap © CARTO',
+   tiles:['a','b','c'].map(s=>`https://${s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png`)},
+  sat:{type:'raster',tileSize:256,attribution:'Esri, Maxar, Earthstar Geographics',
+   tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}']}},
+  layers:[{id:'streets',type:'raster',source:'streets'},{id:'sat',type:'raster',source:'sat',layout:{visibility:'none'}}]}});
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
+map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-right');
+
+let active=null, ready=false, calib=false, marks=[];
+const opacity=()=>$('op').value/100;
+function paintFor(m){
+ const o=opacity();
+ if(m.cert==='sueno')return{o:o*.75,s:-.55,c:-.15};
+ if(m.cert==='aprox')return{o,s:-.2,c:0};
+ return{o,s:0,c:0};
+}
+function ensure(m){
+ if(map.getSource(m.id))return;
+ map.addSource(m.id,{type:'image',url:`${m.iiif}/full/${m.size}/0/default.jpg`,coordinates:corners(m)});
+ map.addLayer({id:m.id,type:'raster',source:m.id,paint:{'raster-opacity':0,'raster-opacity-transition':{duration:500},'raster-fade-duration':0}});
+}
+function applyPaint(){
+ MAPS.forEach(m=>{ if(!map.getLayer(m.id))return;
+  const p=m===active?paintFor(m):{o:0,s:0,c:0};
+  map.setPaintProperty(m.id,'raster-opacity',p.o);
+  map.setPaintProperty(m.id,'raster-saturation',p.s);
+  map.setPaintProperty(m.id,'raster-contrast',p.c);
+ });
+ $('dream').classList.toggle('on',!!active&&active.cert==='sueno');
+}
+function pick(year){
+ let m=null; for(const x of MAPS) if(x.year<=year) m=x;
+ if(year>=1960) m=null;
+ return m;
+}
+function show(m){
+ if(calib) stopCal();
+ active=m;
+ if(m&&ready) ensure(m);
+ if(ready) applyPaint();
+ renderInfo(); renderTicks();
+ $('bCal').disabled=!m;
+}
+function renderInfo(){
+ const m=active||TODAY;
+ $('info').innerHTML=`<div class="year">${m===TODAY?'Hoy':m.year}</div>
+  <div class="mtitle">${esc(m.title)}</div><div class="auth">${esc(m.auth)}</div>
+  ${m.cert?`<div style="margin-top:8px"><span class="seal ${m.cert}">${CERT[m.cert]}</span></div>`:''}
+  <p class="note">${esc(m.note)}</p>
+  ${m.link?`<a href="${esc(m.link)}" target="_blank" rel="noopener">Ficha y descarga en la Library of Congress</a>`:''}`;
+}
+const MINY=1520,MAXY=2026,pos=y=>((y-MINY)/(MAXY-MINY)*100).toFixed(2)+'%';
+function renderTicks(){
+ $('ticks').innerHTML=[...MAPS,TODAY].map(m=>`<button type="button" class="tick ${m.cert||''} ${(active||TODAY)===m?'active':''}" data-y="${m.year}" style="left:${pos(m.year)}" aria-label="${m.year}: ${esc(m.title)}"><span>${m===TODAY?'Hoy':m.year}</span></button>`).join('');
+}
+$('ticks').addEventListener('click',e=>{const b=e.target.closest('.tick'); if(!b)return; $('yr').value=b.dataset.y; show(pick(+b.dataset.y));});
+$('yr').addEventListener('input',e=>{const m=pick(+e.target.value); if(m!==active) show(m);});
+$('op').addEventListener('input',applyPaint);
+document.addEventListener('keydown',e=>{
+ if(e.target.tagName==='INPUT'&&e.target.type!=='range')return;
+ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'||e.target.id==='op')return;
+ const list=[...MAPS,TODAY], i=list.indexOf(active||TODAY), j=Math.max(0,Math.min(list.length-1,i+(e.key==='ArrowRight'?1:-1)));
+ if(j!==i){e.preventDefault(); $('yr').value=list[j].year; show(list[j]===TODAY?null:list[j]);}
+});
+
+function base(which){
+ map.setLayoutProperty('streets','visibility',which==='streets'?'visible':'none');
+ map.setLayoutProperty('sat','visibility',which==='sat'?'visible':'none');
+ $('bStreets').classList.toggle('on',which==='streets'); $('bSat').classList.toggle('on',which==='sat');
+}
+$('bStreets').onclick=()=>base('streets'); $('bSat').onclick=()=>base('sat');
+
+// calibración por esquinas
+function mk(cls){const d=document.createElement('div'); d.className='corner '+cls; return d;}
+function startCal(){
+ if(!active)return; calib=true; $('bCal').classList.add('on'); $('calBox').hidden=false;
+ let c=corners(active).map(p=>p.slice());
+ const src=map.getSource(active.id);
+ const center=()=>[c.reduce((a,p)=>a+p[0],0)/4,c.reduce((a,p)=>a+p[1],0)/4];
+ const commit=()=>{src.setCoordinates(c); saved[active.id]=c; store.set(saved);};
+ const cm=c.map((p,i)=>{const mm=new maplibregl.Marker({element:mk(''),draggable:true}).setLngLat(p).addTo(map);
+  mm.on('drag',()=>{const l=mm.getLngLat(); c[i]=[+l.lng.toFixed(6),+l.lat.toFixed(6)]; src.setCoordinates(c); mid.setLngLat(center());});
+  mm.on('dragend',commit); return mm;});
+ let last;
+ const mid=new maplibregl.Marker({element:mk('mid'),draggable:true}).setLngLat(center()).addTo(map);
+ mid.on('dragstart',()=>{last=mid.getLngLat();});
+ mid.on('drag',()=>{const l=mid.getLngLat(),dx=l.lng-last.lng,dy=l.lat-last.lat; last=l;
+  c=c.map(p=>[+(p[0]+dx).toFixed(6),+(p[1]+dy).toFixed(6)]); c.forEach((p,i)=>cm[i].setLngLat(p)); src.setCoordinates(c);});
+ mid.on('dragend',commit);
+ marks=[...cm,mid];
+}
+function stopCal(){calib=false; marks.forEach(m=>m.remove()); marks=[]; $('bCal').classList.remove('on'); $('calBox').hidden=true;}
+$('bCal').onclick=()=>calib?stopCal():startCal();
+$('bReset').onclick=()=>{ if(!active)return; delete saved[active.id]; store.set(saved); map.getSource(active.id).setCoordinates(box(active)); stopCal(); startCal(); flash('Plano restablecido a su posición inicial.');};
+$('bCopy').onclick=async()=>{const txt=JSON.stringify({[active.id]:corners(active)});
+ try{await navigator.clipboard.writeText(txt); flash('Coordenadas copiadas.');}catch(e){flash(txt);}};
+function flash(t){$('msg').textContent=t; clearTimeout(flash.t); flash.t=setTimeout(()=>$('msg').textContent='',6000);}
+
+// Allmaps
+$('bAm').onclick=async()=>{
+ const url=$('amUrl').value.trim(), out=$('amMsg');
+ if(!/^https:\/\//.test(url)){out.textContent='Pega una URL https de una anotación de Allmaps.';return;}
+ out.textContent='Cargando…';
+ try{
+  const mod=await import('https://esm.sh/@allmaps/maplibre@1');
+  if(!map.getLayer('allmaps')){window._am=new mod.WarpedMapLayer('allmaps'); map.addLayer(window._am);}
+  await window._am.addGeoreferenceAnnotationByUrl(url);
+  const b=window._am.getBounds(); if(b) map.fitBounds(b,{padding:40});
+  out.textContent='Plano añadido.';
+ }catch(e){out.textContent='No se pudo cargar: '+(e&&e.message||e);}
+};
+
+map.on('error',e=>{ if(e&&e.sourceId&&MAPS.some(m=>m.id===e.sourceId)) flash('No se pudo cargar la imagen desde la Library of Congress. Revisa la conexión y vuelve a intentarlo.'); });
+map.on('load',()=>{ready=true; show(pick(+$('yr').value));});
+renderInfo(); renderTicks();
+}
+</script>
+</body>
+</html>
