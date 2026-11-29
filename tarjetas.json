@@ -1,0 +1,240 @@
+{
+ "nota": "tipo 'par' = tarjeta estereoscópica completa (dos vistas). 'foto' = imagen sencilla o media tarjeta. lat/lon aproximadas; rumbo = dirección de la cámara en grados (0 = norte), por completar.",
+ "tarjetas": [
+  {
+   "id": "san-francisco-1906",
+   "archivo": "First San Francisco St., showing House of Tiles 1906.jpg",
+   "titulo": "Primera calle de San Francisco, con la Casa de los Azulejos",
+   "titulo_original": "First San Francisco St., showing House of Tiles",
+   "fecha": "1906",
+   "editor": "The Globe Stereograph Co., Chicago",
+   "numero": "10,106",
+   "lugar": "Av. Madero (1a de San Francisco), Centro",
+   "lat": 19.4342,
+   "lon": -99.1405,
+   "rumbo": null,
+   "tipo": "par",
+   "fuente": "Library of Congress, Prints and Photographs Division",
+   "enlace": "https://www.loc.gov/search/?q=First+San+Francisco+St.+showing+House+of+Tiles",
+   "precision": "aproximada, por verificar"
+  },
+  {
+   "id": "soledad-santa-cruz-1906",
+   "archivo": "La Soledad de Santa Cruz, City of Mexico 1906.jpg",
+   "titulo": "La Soledad de Santa Cruz",
+   "titulo_original": "La Soledad de Santa Cruz, City of Mexico",
+   "fecha": "1906",
+   "editor": "The Globe Stereograph Co., Chicago",
+   "numero": "10,114",
+   "lugar": "Plaza de la Soledad, Centro",
+   "lat": 19.4296,
+   "lon": -99.1244,
+   "rumbo": null,
+   "tipo": "par",
+   "fuente": "Library of Congress, Prints and Photographs Division",
+   "enlace": "https://www.loc.gov/search/?q=La+Soledad+de+Santa+Cruz+City+of+Mexico",
+   "precision": "aproximada, por verificar"
+  },
+  {
+   "id": "catedral-1901",
+   "archivo": "The great cathedral of the City of Mexico 1900-1910.jpg",
+   "titulo": "La gran Catedral de la Ciudad de México",
+   "titulo_original": "The great Cathedral of the City of Mexico",
+   "fecha": "1901",
+   "editor": "R. Y. Young (copyright)",
+   "numero": null,
+   "lugar": "Zócalo, Centro",
+   "lat": 19.4344,
+   "lon": -99.1333,
+   "rumbo": null,
+   "tipo": "par",
+   "fuente": "Library of Congress, Prints and Photographs Division",
+   "enlace": "https://www.loc.gov/search/?q=The+great+Cathedral+of+the+City+of+Mexico",
+   "precision": "aproximada, por verificar"
+  },
+  {
+   "id": "tacuba-maguey-1910",
+   "archivo": "Filling pig skins with juice form maguey plant, used in making puique, the native drink, Tacuba, Mexico 1910.jpg",
+   "titulo": "Llenando pellejos con aguamiel del maguey para hacer pulque, Tacuba",
+   "titulo_original": "Filling Pig Skins with Juice from Maguey Plant, Used in Making Pulque, the Native Drink, Tacuba, Mexico",
+   "fecha": "ca. 1910",
+   "editor": "Keystone View Company, Meadville, Pa.",
+   "numero": "10926",
+   "lugar": "Tacuba",
+   "lat": 19.459,
+   "lon": -99.188,
+   "rumbo": null,
+   "tipo": "par",
+   "fuente": "Library of Congress, Prints and Photographs Division",
+   "enlace": "https://www.loc.gov/search/?q=Filling+Pig+Skins+with+Juice+from+Maguey+Plant+Used+in+Making+Pulque+the+Native+",
+   "precision": "aproximada, por verificar"
+  }
+ ],
+ "fotos": [
+  {
+   "archivo": "11004695.jpg",
+   "tipo": "foto",
+   "titulo": "11004695",
+   "lat": null,
+   "lon": null,
+   "rumbo": null
+  },
+  {
+   "archivo": "A pulque shop in Tacubaya, Mexico  1885.jpg",
+   "tipo": "foto",
+   "titulo": "A pulque shop in Tacubaya, Mexico  1885",
+   "lat": null,
+   "lon": null,
+   "rumbo": null
+  },
+  {
+   "archivo": "Canal de la Viga, City of Mexico Circa 190.1900tif.jpg",
+   "tipo": "foto",
+   "titulo": "Canal de la Viga, City of Mexico Circa 190.1900tif",
+   "lat": null,
+   "lon": null,
+   "rumbo": null
+  },
+  {
+   "archivo": "City of Mexico from chapel of Guadaloupe [i.e. Guadalupe, in Gustavo A. Madero] circa 1880 1897.jpg",
+   "tipo": "foto",
+   "titulo": "City of Mexico from chapel of Guadaloupe [i.e. Guadalupe, in Gustavo A. Madero] circa 1880 1897",
+   "lat": null,
+   "lon": null,
+   "rumbo": null
+  },
+  {
+   "archivo": "El Mapa de Sigüenza circa 1500.jpg",
+   "tipo": "foto",
+   "titulo": "El Mapa de Sigüenza circa 1500",
+   "lat": null,
+   "lon": null,
+   "rumbo": null
+  },
+  {
+   "archivo": "Finest view of the Viga Canal, Mexico City  1902.jpg",
+   "tipo": "foto",
+   "titulo": "Finest view of the Viga Canal, Mexico City  1902",
+   "lat": null,
+   "lon": null,
+   "rumbo": null
+  },
+  {
+   "archivo": "Fountain, Salto del Agua, Mexico circa 1880 and 1897.jpg",
+   "tipo": "foto",
+   "titulo": "Fountain, Salto del Agua, Mexico circa 1880 and 1897",
+   "lat": null,
+   "lon": null,
+   "rumbo": null
+  },
+  {
+   "archivo": "In the Alameda, Mexico City's beautiful park, Mexico  circa 1900 1910.jpg",
+   "tipo": "foto",
+   "titulo": "In the Alameda, Mexico City's beautiful park, Mexico  circa 1900 1910",
+   "lat": null,
+   "lon": null,
+   "rumbo": null
+  },
+  {
+   "archivo": "MEXICO. MEXICO CITY. AMERICAN COLONY 1913 .jpg",
+   "tipo": "foto",
+   "titulo": "MEXICO. MEXICO CITY. AMERICAN COLONY 1913",
+   "lat": null,
+   "lon": null,
+   "rumbo": null
+  },
+  {
+   "archivo": "Mexico, the 5th of May in the Plaza de Armas (Jackson, William Henry,) between 1880 and 1897].jpg",
+   "tipo": "foto",
+   "titulo": "Mexico, the 5th of May in the Plaza de Armas (Jackson, William Henry,) between 1880 and 1897]",
+   "lat": null,
+   "lon": null,
+   "rumbo": null
+  },
+  {
+   "archivo": "MexicoCityc1890.jpg",
+   "tipo": "foto",
+   "titulo": "MexicoCityc1890",
+   "lat": null,
+   "lon": null,
+   "rumbo": null
+  },
+  {
+   "archivo": "Palace of Chepultepec. City of Mexico  Created _ Published      1906. .jpg",
+   "tipo": "foto",
+   "titulo": "Palace of Chepultepec. City of Mexico  Created _ Published      1906.",
+   "lat": null,
+   "lon": null,
+   "rumbo": null
+  },
+  {
+   "archivo": "Plaza de Armas, City of Mexico, showing the Cathedral, Sagrario, and National Palace     [between 1870 and 1880] .jpg",
+   "tipo": "foto",
+   "titulo": "Plaza de Armas, City of Mexico, showing the Cathedral, Sagrario, and National Palace     [between 1870 and 1880]",
+   "lat": null,
+   "lon": null,
+   "rumbo": null
+  },
+  {
+   "archivo": "Portal de Mercaderes, ciudad de México circa 1890 Colección Felipe Teixidor .jpg",
+   "tipo": "foto",
+   "titulo": "Portal de Mercaderes, ciudad de México circa 1890 Colección Felipe Teixidor",
+   "lat": null,
+   "lon": null,
+   "rumbo": null
+  },
+  {
+   "archivo": "The cathedral, City of Mexico  Names      Jackson, William Henry, 1843-1942, photographer     Detroit Publishing Co., publisher  Created _ Published      [between 1884 and 1900] .jpg",
+   "tipo": "foto",
+   "titulo": "The cathedral, City of Mexico  Names      Jackson, William Henry, 1843-1942, photographer     Detroit Publishing Co., publisher  Created _ Published      [between 1884 and 1900]",
+   "lat": null,
+   "lon": null,
+   "rumbo": null
+  },
+  {
+   "archivo": "[Avenida Plateros. Now Casa de los Azulejos on Calle Madero Mexico City.]PH025_1_1_005.jpg",
+   "tipo": "foto",
+   "titulo": "[Avenida Plateros. Now Casa de los Azulejos on Calle Madero Mexico City.]PH025_1_1_005",
+   "lat": null,
+   "lon": null,
+   "rumbo": null
+  },
+  {
+   "archivo": "[Group of cargadores by old aqueduct, Mexico City, Mexico] circa 1890 1900.jpg",
+   "tipo": "foto",
+   "titulo": "[Group of cargadores by old aqueduct, Mexico City, Mexico] circa 1890 1900",
+   "lat": null,
+   "lon": null,
+   "rumbo": null
+  },
+  {
+   "archivo": "iiif-service_gmd_gmd4_g4414_g4414m_ct000338-full-pct_25-0-default.jpg",
+   "tipo": "foto",
+   "titulo": "iiif-service_gmd_gmd4_g4414_g4414m_ct000338-full-pct_25-0-default",
+   "lat": null,
+   "lon": null,
+   "rumbo": null
+  },
+  {
+   "archivo": "master-pnp-det-4a20000-4a27000-4a27100-4a27162u.jpg",
+   "tipo": "foto",
+   "titulo": "master-pnp-det-4a20000-4a27000-4a27100-4a27162u",
+   "lat": null,
+   "lon": null,
+   "rumbo": null
+  },
+  {
+   "archivo": "master-pnp-det-4a30000-4a31000-4a31800-4a31864u.jpg",
+   "tipo": "foto",
+   "titulo": "master-pnp-det-4a30000-4a31000-4a31800-4a31864u",
+   "lat": null,
+   "lon": null,
+   "rumbo": null
+  }
+ ],
+ "medias_tarjetas": [
+  "Finest view of the Viga Canal, Mexico City  1902.jpg",
+  "In the Alameda, Mexico City's beautiful park, Mexico  circa 1900 1910.jpg",
+  "Palace of Chepultepec. City of Mexico  Created _ Published      1906. .jpg"
+ ]
+}
