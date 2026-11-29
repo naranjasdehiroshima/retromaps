@@ -70,7 +70,28 @@ a{color:var(--cyan)}
 .fmus img{width:38px;height:38px}.fmus span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .fmus button{min-height:32px;padding:0 10px;font-size:13px;background:transparent;color:#fff;border-color:rgba(255,255,255,.35);flex:none}
 .fmus[hidden]{display:none}
+.fauto{position:absolute;right:86px;top:12px;min-height:40px;padding:0 12px;background:#000;color:#fff;border:1px solid #555;border-radius:6px;font:600 14px Overpass,sans-serif;z-index:3}
+.fauto.on{background:#e0463c;border-color:#e0463c}
+.fauto[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.mus img.spin,.fmus img.spin{animation:none}}
+
+/* modo TV: ?tv en la dirección */
+.tv header,.tv aside{display:none}
+.tv main{display:block;padding:0}
+.tv .stage{position:fixed;inset:0;top:0;border-radius:0;min-height:100vh;padding:0;background:#000}
+.tv .stage canvas{max-height:100vh;max-width:100vw}
+.tv .tag{display:none}
+#tvcap{display:none}
+.tv #tvcap{display:block;position:fixed;left:50%;bottom:3vh;transform:translateX(-50%);max-width:86vw;text-align:center;color:#eee;background:rgba(0,0,0,.6);padding:.4em 1em;border-radius:12px;font-size:clamp(16px,2.2vw,30px);line-height:1.3;z-index:4}
+#tvcap small{display:block;font-size:.65em;color:#bbb}
+#tvhint{display:none}
+.tv #tvhint{display:block;position:fixed;top:4vh;left:50%;transform:translateX(-50%);color:#fff;background:rgba(224,70,60,.9);padding:.5em 1.1em;border-radius:99px;font-size:clamp(15px,1.8vw,24px);z-index:4;transition:opacity .6s}
+.tv #tvhint.off{opacity:0;pointer-events:none}
+.tvd{position:fixed;inset:0;z-index:8;background:rgba(8,14,12,.8);display:flex;align-items:center;justify-content:center;padding:16px}
+.tvd[hidden]{display:none}
+.tvd .in{background:var(--panel);color:var(--ink);border-radius:10px;max-width:560px;width:100%;padding:20px;max-height:90vh;overflow:auto}
+.tvd h2{margin:0 0 10px;font-size:24px}.tvd ol{padding-left:1.2em;margin:0}.tvd li{margin:0 0 12px}
+.tvd code{display:block;background:var(--bg);border:1px solid var(--line);padding:8px;border-radius:6px;margin:6px 0;font-size:14px}
 .navb{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:52px;height:52px;min-height:0;padding:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.35);font-size:30px;line-height:1}
 .navb:hover{background:rgba(0,0,0,.8);border-color:#fff}.navb.prev{left:10px}.navb.next{right:10px}
 .fcap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:80vw;text-align:center;color:#ddd;font-size:14px;background:rgba(0,0,0,.55);padding:4px 12px;border-radius:99px}
@@ -92,6 +113,7 @@ a{color:var(--cyan)}
   <canvas id="view" hidden></canvas>
   <canvas id="gl" hidden aria-label="Vista con profundidad: mueve el puntero o inclina el teléfono"></canvas>
   <span class="tag" id="tag" hidden></span>
+  <div id="tvcap"></div><div id="tvhint">Pulsa OK en el control para activar la música · ← → para cambiar de tarjeta</div>
   <button type="button" class="navb prev" data-d="-1" aria-label="Tarjeta anterior" hidden>‹</button><button type="button" class="navb next" data-d="1" aria-label="Tarjeta siguiente" hidden>›</button>
   <div class="drop" id="drop">
    <div>
@@ -133,6 +155,13 @@ a{color:var(--cyan)}
    <p class="hint" id="howto">Abre una tarjeta para empezar.</p>
   </div>
 
+  <div class="box" id="autoBox" hidden>
+   <h3>Pase automático</h3>
+   <div class="row"><button type="button" id="aOn">Iniciar pase automático</button></div>
+   <label for="aSec">Cada <span id="aSecV"></span></label><input type="range" id="aSec" min="5" max="60" step="1" value="15" autocomplete="off">
+   <p class="hint">Recorre las tarjetas de la galería (o las de tu búsqueda) sin tocar nada. Funciona también en pantalla completa.</p>
+   <div class="row" style="margin-top:8px"><button type="button" id="bTV">Ver en la TV</button></div>
+  </div>
   <div class="box" id="tune">
    <h3>Ajuste</h3>
    <div id="tWiggle"><label for="rate">Duración de cada vista <span id="rateV"></span></label><input type="range" id="rate" min="80" max="1500" step="10" value="700" autocomplete="off">
@@ -156,7 +185,17 @@ a{color:var(--cyan)}
 
  </aside>
 </main>
-<div class="full" id="full"><canvas id="fullc"></canvas><button type="button" id="bExit">Salir</button><button type="button" class="navb prev" data-d="-1" aria-label="Tarjeta anterior" hidden>‹</button><button type="button" class="navb next" data-d="1" aria-label="Tarjeta siguiente" hidden>›</button><div class="fcap" id="fcap"></div><div class="fmus" id="fmus" hidden><img id="fImg" alt=""><span id="fT"></span><button type="button" id="fPlay">Pausa</button><button type="button" id="fNext">Otra</button></div></div>
+<div class="tvd" id="tvd" hidden role="dialog" aria-modal="true" aria-labelledby="tvdT"><div class="in">
+ <h2 id="tvdT">Ver en la TV</h2>
+ <p class="hint" style="margin:0 0 12px">El modo TV muestra solo las tarjetas, a pantalla completa, con pase automático y música. Se maneja con las flechas del control.</p>
+ <ol>
+  <li><b>TV con navegador</b> (Smart TV, Fire TV, consola): abre esta dirección en el navegador de la tele:<code id="tvUrl"></code><button type="button" id="tvCopy">Copiar enlace</button></li>
+  <li><b>Chromecast o Google TV</b>: abre el enlace en Chrome, en la computadora, y luego menú ⋮ → <i>Enviar…</i> → elige la tele.</li>
+  <li><b>Apple TV (AirPlay)</b>: abre el enlace en el Mac y usa <i>Centro de control → Duplicar pantalla</i>; en iPhone o iPad, igual desde el Centro de control.</li>
+ </ol>
+ <div class="row" style="margin-top:6px"><a class="btn" id="tvOpen" href="#">Abrir el modo TV aquí</a><button type="button" id="tvClose">Cerrar</button></div>
+</div></div>
+<div class="full" id="full"><canvas id="fullc"></canvas><button type="button" id="bExit">Salir</button><button type="button" id="fAuto" class="fauto" hidden>Pase automático</button><button type="button" class="navb prev" data-d="-1" aria-label="Tarjeta anterior" hidden>‹</button><button type="button" class="navb next" data-d="1" aria-label="Tarjeta siguiente" hidden>›</button><div class="fcap" id="fcap"></div><div class="fmus" id="fmus" hidden><img id="fImg" alt=""><span id="fT"></span><button type="button" id="fPlay">Pausa</button><button type="button" id="fNext">Otra</button></div></div>
 
 <script>
 /*CORE*/
@@ -370,12 +409,12 @@ upd();
 // galería: lee tarjetas.json (solo funciona publicado en un servidor, p. ej. GitHub Pages)
 let CARDS=[],ZONA=null,KNOWN=false;
 let CURC=null;
-function nav(d){const gal=$('gal');let list=CARDS.filter(c=>{const b=gal.querySelector('[data-id="'+c.id+'"]');return b&&!b.hidden;});if(!list.length)list=CARDS;
+function nav(d,auto){if(!auto&&typeof AUTO!=='undefined'&&AUTO.on)armAuto();const gal=$('gal');let list=CARDS.filter(c=>{const b=gal.querySelector('[data-id="'+c.id+'"]');return b&&!b.hidden;});if(!list.length)list=CARDS;
  const i=list.indexOf(CURC),n=list[((i<0?0:i+d)%list.length+list.length)%list.length];openCard(n);
  const b=gal.querySelector('[data-id="'+n.id+'"]');if(b&&!$('full').classList.contains('on')&&!document.fullscreenElement)b.scrollIntoView({block:'nearest'});}
 document.querySelectorAll('.navb').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();nav(+b.dataset.d);}));
 {let x0=null;const sw=el=>{el.addEventListener('pointerdown',e=>{x0=e.clientX;});el.addEventListener('pointerup',e=>{if(x0!=null&&Math.abs(e.clientX-x0)>60&&CARDS.length)nav(e.clientX<x0?1:-1);x0=null;});};sw($('full'));sw(view);}
-function openCard(c){CURC=c;$('fcap').textContent=c.titulo+(c.fecha?' · '+c.fecha:'');CARDS.forEach(x=>{const b=document.querySelector('[data-id="'+x.id+'"]');if(b)b.classList.toggle('on',x===c);});
+function openCard(c){CURC=c;setTimeout(()=>{if(typeof tvCap==='function')tvCap();},0);$('fcap').textContent=c.titulo+(c.fecha?' · '+c.fecha:'');CARDS.forEach(x=>{const b=document.querySelector('[data-id="'+x.id+'"]');if(b)b.classList.toggle('on',x===c);});
  ZONA=c.zona||null;KNOWN=true;load((c.carpeta||'tarjetas')+'/'+encodeURIComponent(c.archivo),'');
  $('fTitle').value=c.titulo;$('fMeta').value=[c.fecha,c.editor,c.numero?'n.º '+c.numero:''].filter(Boolean).join(' · ');
  $('galSrc').textContent='';const a=document.createElement('a');a.href=c.enlace;a.target='_blank';a.rel='noopener';a.textContent='Buscar en la Library of Congress';$('galSrc').append(c.fuente+'. ',a);
@@ -387,7 +426,7 @@ fetch('tarjetas.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()
   const im=document.createElement('img');im.loading='lazy';im.alt='';im.src='miniaturas/'+c.id+'.jpg';im.onerror=()=>{im.onerror=null;im.src=(c.carpeta||'tarjetas')+'/'+encodeURIComponent(c.archivo);};
   const s=document.createElement('span');s.textContent=c.titulo+' ';const i=document.createElement('i');i.textContent=c.fecha;s.append(i);
   b.append(im,s);b.onclick=()=>openCard(c);gal.append(b);});
- $('galBox').hidden=false;document.querySelectorAll('.navb').forEach(b=>b.hidden=false);$('galN').textContent='('+CARDS.length+')';
+ $('galBox').hidden=false;document.querySelectorAll('.navb').forEach(b=>b.hidden=false);$('autoBox').hidden=false;$('fAuto').hidden=false;if(typeof TV!=='undefined'&&TV){$('aSec').value=Math.max(+$('aSec').value,15);updA();setAuto(true);}$('galN').textContent='('+CARDS.length+')';
  $('galQ').addEventListener('input',e=>{const q=e.target.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   CARDS.forEach(c=>{const b=gal.querySelector('[data-id="'+c.id+'"]');const t=[c.titulo,c.titulo_original,c.lugar,c.fecha,c.editor].join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');b.hidden=!!q&&!t.includes(q);});});
  const start=CARDS.find(c=>'#'+c.id===location.hash)||CARDS[0];openCard(start);
@@ -426,6 +465,34 @@ fetch('musica.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).
  // si la última vez estaba activada, arranca con el primer clic (los navegadores no dejan sonar sin un gesto)
  if(prefMus.on){$('mOn').textContent='Activar música';const go=e=>{if(e.target&&e.target.id==='mOn')return;document.removeEventListener('pointerdown',go);document.removeEventListener('keydown',go);if(!MUS.on)setOn(true);};document.addEventListener('pointerdown',go);document.addEventListener('keydown',go);}
 }).catch(()=>{});
+
+// pase automático
+const AUTO={on:false,t:null};
+const prefAuto=(()=>{try{return JSON.parse(localStorage.getItem('estereo-pase')||'{}')}catch(e){return{}}})();
+$('aSec').value=prefAuto.sec||15;const updA=()=>{$('aSecV').textContent=$('aSec').value+' s';};updA();
+function armAuto(){clearInterval(AUTO.t);AUTO.t=null;if(AUTO.on)AUTO.t=setInterval(()=>nav(1,true),$('aSec').value*1000);}
+function setAuto(v){AUTO.on=v;$('aOn').textContent=v?'Detener pase automático':'Iniciar pase automático';$('aOn').classList.toggle('on',v);
+ $('fAuto').classList.toggle('on',v);$('fAuto').textContent=v?'Detener pase':'Pase automático';armAuto();}
+$('aOn').onclick=()=>setAuto(!AUTO.on);
+$('fAuto').onclick=e=>{e.stopPropagation();setAuto(!AUTO.on);};
+$('fAuto').addEventListener('pointerdown',e=>e.stopPropagation());$('fAuto').addEventListener('pointerup',e=>e.stopPropagation());
+$('aSec').addEventListener('input',()=>{updA();armAuto();});
+$('aSec').addEventListener('change',()=>{try{localStorage.setItem('estereo-pase',JSON.stringify({sec:+$('aSec').value}))}catch(e){}});
+
+// modo TV
+const TV=new URLSearchParams(location.search).has('tv');
+const tvLink=()=>location.origin+location.pathname+'?tv'+(CURC?'#'+CURC.id:'');
+$('bTV').onclick=()=>{$('tvUrl').textContent=tvLink();$('tvOpen').href=tvLink();$('tvd').hidden=false;$('tvClose').focus();};
+$('tvClose').onclick=()=>{$('tvd').hidden=true;};
+$('tvd').addEventListener('click',e=>{if(e.target.id==='tvd')$('tvd').hidden=true;});
+$('tvCopy').onclick=async()=>{try{await navigator.clipboard.writeText(tvLink());$('tvCopy').textContent='Copiado';}catch(e){$('tvCopy').textContent='Selecciónalo y cópialo';}};
+function tvCap(){if(!TV)return;const c=$('tvcap');c.textContent='';if(!CURC)return;c.append(CURC.titulo);
+ const sm=document.createElement('small');sm.textContent=[CURC.fecha,CURC.editor,MUS&&MUS.on&&MUS.cur?'♪ '+MUS.cur.titulo+(MUS.cur.anio?' ('+MUS.cur.anio+')':''):''].filter(Boolean).join(' · ');c.append(sm);}
+if(TV){document.documentElement.classList.add('tv');
+ setTimeout(()=>$('tvhint').classList.add('off'),9000);
+ document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(MUS.list.length)setOn(!MUS.on);$('tvhint').classList.add('off');}});
+ MUS.audio.addEventListener('play',tvCap);
+}
 addEventListener('hashchange',()=>{const c=CARDS.find(x=>'#'+x.id===location.hash);if(c)openCard(c);});
 }
 </script>
