@@ -126,7 +126,7 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px;di
 
 <nav class="time" aria-label="Línea de tiempo">
  <div class="ticks" id="ticks"></div>
- <input type="range" id="yr" min="1520" max="2026" value="1794" aria-label="Año">
+ <input type="range" id="yr" min="0" max="7" step="1" value="3" aria-label="Plano">
 </nav>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -217,11 +217,9 @@ function applyPaint(){
  });
  $('dream').classList.toggle('on',!!active&&active.cert==='sueno');
 }
-function pick(year){
- let m=null; for(const x of MAPS) if(x.year<=year) m=x;
- if(year>=1960) m=null;
- return m;
-}
+// la línea de tiempo va por paradas, no por años: cada plano ocupa el mismo espacio
+const STOPS=()=>[...MAPS,TODAY];
+function pick(i){const s=STOPS()[Math.max(0,Math.min(STOPS().length-1,i))];return s===TODAY?null:s;}
 function show(m){
  if(calib) stopCal();
  active=m;
@@ -238,18 +236,19 @@ function renderInfo(){
   <p class="note">${esc(m.note)}</p>
   ${m.link?`<a href="${esc(m.link)}" target="_blank" rel="noopener">Ficha y descarga en la Library of Congress</a>`:''}`;
 }
-const MINY=1520,MAXY=2026,pos=y=>((y-MINY)/(MAXY-MINY)*100).toFixed(2)+'%';
+const pos=i=>(i/(STOPS().length-1)*100).toFixed(2)+'%';
 function renderTicks(){
- $('ticks').innerHTML=[...MAPS,TODAY].map(m=>`<button type="button" class="tick ${m.cert||''} ${(active||TODAY)===m?'active':''}" data-y="${m.year}" style="left:${pos(m.year)}" aria-label="${m.year}: ${esc(m.title)}"><span>${m===TODAY?'Hoy':m.year}</span></button>`).join('');
+ $('ticks').innerHTML=STOPS().map((m,i)=>`<button type="button" class="tick ${m.cert||''} ${(active||TODAY)===m?'active':''}" data-i="${i}" style="left:${pos(i)}" aria-label="${m.year}: ${esc(m.title)}"><span>${m===TODAY?'Hoy':m.year}</span></button>`).join('');
 }
-$('ticks').addEventListener('click',e=>{const b=e.target.closest('.tick'); if(!b)return; $('yr').value=b.dataset.y; show(pick(+b.dataset.y));});
+$('ticks').addEventListener('click',e=>{const b=e.target.closest('.tick'); if(!b)return; $('yr').value=b.dataset.i; show(pick(+b.dataset.i));});
 $('yr').addEventListener('input',e=>{const m=pick(+e.target.value); if(m!==active) show(m);});
+$('yr').max=STOPS().length-1;
 $('op').addEventListener('input',applyPaint);
 document.addEventListener('keydown',e=>{
  if(e.target.tagName==='INPUT'&&e.target.type!=='range')return;
  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'||e.target.id==='op')return;
  const list=[...MAPS,TODAY], i=list.indexOf(active||TODAY), j=Math.max(0,Math.min(list.length-1,i+(e.key==='ArrowRight'?1:-1)));
- if(j!==i){e.preventDefault(); $('yr').value=list[j].year; show(list[j]===TODAY?null:list[j]);}
+ if(j!==i){e.preventDefault(); $('yr').value=j; show(list[j]===TODAY?null:list[j]);}
 });
 
 function base(which){
