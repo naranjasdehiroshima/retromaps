@@ -112,7 +112,8 @@ a{color:var(--cyan)}
 
   <div class="box" id="tune">
    <h3>Ajuste</h3>
-   <div id="tWiggle"><label for="rate">Velocidad del parpadeo <span id="rateV"></span></label><input type="range" id="rate" min="60" max="400" value="130"></div>
+   <div id="tWiggle"><label for="rate">Duración de cada vista <span id="rateV"></span></label><input type="range" id="rate" min="80" max="1200" step="10" value="450">
+    <label for="soft">Suavidad del paso <span id="softV"></span></label><input type="range" id="soft" min="0" max="100" value="60"></div>
    <label for="conv">Convergencia <span id="convV">0</span></label><input type="range" id="conv" min="-60" max="60" value="0">
    <label for="vert">Corrección vertical <span id="vertV">0</span></label><input type="range" id="vert" min="-30" max="30" value="0">
    <label for="crop">Recorte de bordes <span id="cropV"></span></label><input type="range" id="crop" min="0" max="12" value="3">
@@ -246,7 +247,14 @@ function stop(){clearInterval(timer);timer=null;cancelAnimationFrame(raf);raf=0;
 function tag(t,dream){const e=$('tag');e.hidden=!t;e.textContent=t||'';e.classList.toggle('dream',!!dream);}
 function render(){ if(!Lc)return; stop(); const w=Lc.width,h=Lc.height;
  view.hidden=mode==='depth';glc.hidden=mode!=='depth';
- if(mode==='wiggle'){view.width=w;view.height=h;let f=0;const draw=()=>{vctx.drawImage(f++%2?Rc:Lc,0,0);};draw();timer=setInterval(draw,+$('rate').value);tag('Documento: las dos fotos originales');}
+ if(mode==='wiggle'){view.width=w;view.height=h;const t0=performance.now();
+  const sm=x=>x*x*(3-2*x);
+  const draw=now=>{const per=+$('rate').value,soft=$('soft').value/100,p=((now-t0)%(2*per))/per;
+   const f=q=>soft<=0?(q<1?0:1):(q<1-soft?0:q<1?sm((q-(1-soft))/soft):1);
+   const a=p<1?f(p):1-f(p-1);
+   vctx.globalAlpha=1;vctx.drawImage(Lc,0,0);if(a>0){vctx.globalAlpha=a;vctx.drawImage(Rc,0,0);vctx.globalAlpha=1;}
+   raf=requestAnimationFrame(draw);};
+  raf=requestAnimationFrame(draw);tag('Documento: las dos fotos originales');}
  else if(mode==='anaglyph'){view.width=w;view.height=h;view.getContext('2d').putImageData(anaglyph(),0,0);tag('Documento: las dos fotos originales');}
  else if(mode==='cross'){sbs(view,true);tag('Documento: las dos fotos originales');}
  else if(mode==='viewer'){sbs(view,false);tag('Documento: las dos fotos originales');}
@@ -297,8 +305,8 @@ $('bGyro').onclick=async()=>{try{if(window.DeviceOrientationEvent&&DeviceOrienta
 
 // controles
 document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
-const upd=()=>{$('rateV').textContent=$('rate').value+' ms';$('cropV').textContent=$('crop').value+' %';$('ampV').textContent=$('amp').value+' %';$('convV').textContent=$('conv').value;$('vertV').textContent=$('vert').value;};
-['rate','amp'].forEach(i=>$(i).addEventListener('input',()=>{upd();if(i==='rate'&&mode==='wiggle')render();}));
+const upd=()=>{$('rateV').textContent=$('rate').value+' ms';$('cropV').textContent=$('crop').value+' %';$('ampV').textContent=$('amp').value+' %';$('softV').textContent=$('soft').value+' %';$('convV').textContent=$('conv').value;$('vertV').textContent=$('vert').value;};
+['rate','amp','soft'].forEach(i=>$(i).addEventListener('input',upd));
 ['conv','vert','crop'].forEach(i=>$(i).addEventListener('input',()=>{S[i]=+$(i).value;upd();if(geo)build();}));
 $('bAuto').onclick=()=>{S.conv=0;S.vert=0;$('conv').value=0;$('vert').value=0;upd();build();msg('Alineación automática restablecida.');};
 function save(c,name){const a=document.createElement('a');a.download=name;a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();}

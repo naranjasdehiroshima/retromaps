@@ -91,10 +91,10 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px;di
   <div class="row" style="margin-top:6px">
    <button id="bStreets" class="on" type="button">Calles</button>
    <button id="bSat" type="button">Satélite</button>
-   <button id="bCal" type="button" title="Arrastra las esquinas para ajustar el plano">Ajustar plano</button>
+   <button id="bCal" type="button" title="Corregir a mano la posición del plano">Afinar posición</button>
   </div>
   <div id="calBox" hidden>
-   <p class="small">Arrastra las cuatro esquinas (rojo) o el centro (blanco) hasta que las calles coincidan. Se guarda en este navegador.</p>
+   <p class="small">Los planos ya vienen colocados. Si ves que alguno no coincide, baja la transparencia, y arrastra los puntos rojos (esquinas) o el blanco (mover todo) hasta que las calles casen. El cambio solo se guarda en este navegador.</p>
    <div class="row">
     <button id="bCopy" type="button">Copiar coordenadas</button>
     <button id="bReset" type="button">Restablecer</button>
@@ -137,32 +137,32 @@ const LOC='https://tile.loc.gov/image-services/iiif/service:';
 const MAPS=[
  {id:'m1565',year:1565,cert:'sueno',title:'Plano de la ciudad de México (Temistitan)',auth:'Giacomo Gastaldi, Venecia, ca. 1565',
   iiif:LOC+'gmd:gmd4:g4414:g4414m:ct011978',size:'pct:25',w:4812,h:3484,
-  place:[-99.133,19.437,7,0],link:'https://www.loc.gov/item/2017590024/',
+  fit:'Sin escala: colocado de forma aproximada.',place:[-99.133,19.437,7,0],link:'https://www.loc.gov/item/2017590024/',
   note:'La ciudad-isla en el lago, en la tradición del plano de Núremberg de 1524 que acompañó las cartas de Cortés. Es simbólico: muestra cómo se imaginaba Tenochtitlan en Europa, no cómo medía.'},
- {id:'m1720',year:1720,cert:'aprox',title:'Plano de la ciudad de México',auth:'Antonio Álvarez y Miguel Rivera, 1720',
+ {id:'m1720',corners:[[-99.145231,19.439493],[-99.124032,19.439493],[-99.124032,19.425157],[-99.145231,19.425157]],year:1720,cert:'aprox',title:'Plano de la ciudad de México',auth:'Antonio Álvarez y Miguel Rivera, 1720',
   iiif:LOC+'gdc:gdcwdl:wd:l_:02:96:7:wdl_02967:img_0802_flat',size:'pct:50',w:2632,h:1755,
   place:[-99.1335,19.4330,3.2,0],link:'https://www.loc.gov/item/2021668414/',
-  note:'Lo hizo el gobierno de la ciudad para organizar la recolección de basura. Muestra el centro con nombres de calles, plazas, hospitales, arcos y columnas. Original en el CEHM Carso.'},
- {id:'m1778',year:1778,cert:'aprox',title:'Plano de la nobilísima ciudad de México',auth:'Ildefonso de Iniesta Bejarano / Manuel de Villavicencio, 1778',
+  fit:'Plano esquemático: colocado solo con la Plaza Mayor; las manzanas lejanas no coinciden.',note:'Lo hizo el gobierno de la ciudad para organizar la recolección de basura. Muestra el centro con nombres de calles, plazas, hospitales, arcos y columnas. Original en el CEHM Carso.'},
+ {id:'m1778',corners:[[-99.115972,19.460834],[-99.119872,19.401936],[-99.158549,19.40669],[-99.154649,19.465589]],year:1778,cert:'aprox',title:'Plano de la nobilísima ciudad de México',auth:'Ildefonso de Iniesta Bejarano / Manuel de Villavicencio, 1778',
   iiif:LOC+'gmd:gmd4:g4414:g4414m:ct008428',size:'pct:25',w:10206,h:6951,
   place:[-99.135,19.433,6,0],link:'https://www.loc.gov/item/2018593089/',
-  note:'Manuscrito acuarelado, con el relieve dibujado y con índices de barrios y edificios. La orientación inicial es provisional: hay que verificarla y ajustarla.'},
- {id:'m1794',year:1794,cert:'doc',title:'Plano ichnográfico de la ciudad de México',auth:'Ignacio Castera; copia de Manuel Ignacio de Jesús del Águila, 1794',
+  fit:'Georreferenciado con la Alameda y la Plaza Mayor (error medio ≈ 22 m).',note:'Manuscrito acuarelado con el este arriba, con el relieve dibujado e índices de barrios y edificios.'},
+ {id:'m1794',corners:[[-99.110333,19.467549],[-99.112563,19.406477],[-99.165862,19.414948],[-99.163631,19.47602]],year:1794,cert:'doc',title:'Plano ichnográfico de la ciudad de México',auth:'Ignacio Castera; copia de Manuel Ignacio de Jesús del Águila, 1794',
   iiif:LOC+'gmd:gmd4:g4414:g4414m:ct000338',size:'pct:25',w:6792,h:4904,
   place:[-99.135,19.432,6,90],link:'https://www.loc.gov/item/00560609/',
-  note:'Con el norte a la izquierda (ya girado aquí). Lo encargó el virrey Revillagigedo para su plan de mejoras: colores según el estado de calles y casas, y datos de drenaje. Escala aprox. 1:15 000.'},
+  fit:'Georreferenciado con la Alameda y la Plaza Mayor (error medio ≈ 23 m).',note:'Con el este arriba (ya girado aquí). Lo encargó el virrey Revillagigedo para su plan de mejoras: colores según el estado de calles y casas, y datos de drenaje. Escala aprox. 1:15 000.'},
  {id:'m1906',year:1906,cert:'sueno',title:'Plano perspectivo de la ciudad y del valle de México',auth:'H. Wellge, Milwaukee, 1906',
   iiif:LOC+'gmd:gmd4:g4414:g4414m:ct011649',size:'pct:25',w:12323,h:6351,
-  place:[-99.14,19.43,24,0],link:'https://www.loc.gov/resource/g4414m.ct011649/',
+  fit:'Vista en perspectiva: colocada de forma aproximada.',place:[-99.14,19.43,24,0],link:'https://www.loc.gov/resource/g4414m.ct011649/',
   note:'Vista aérea panorámica a vuelo de pájaro, sin escala. Sobre el mapa solo da atmósfera; sirve más para imaginar alturas y volúmenes.'},
- {id:'m1907',year:1907,cert:'doc',title:'Plano de la Ciudad de México',auth:'Compañía Litográfica y Tipográfica, 1907',
+ {id:'m1907',corners:[[-99.206838,19.467997],[-99.105142,19.467175],[-99.106521,19.394537],[-99.208216,19.395359]],year:1907,cert:'doc',title:'Plano de la Ciudad de México',auth:'Compañía Litográfica y Tipográfica, 1907',
   iiif:LOC+'gmd:gmd4:g4414:g4414m:ct003604',size:'pct:12.5',w:16506,h:12598,
   place:[-99.145,19.428,14,0],link:'https://www.loc.gov/item/2012592176/',
-  note:'La ciudad porfiriana con sus colonias nuevas. Es un plano medido: el mejor punto de partida para calibrar con precisión.'},
- {id:'m1917',year:1917,cert:'doc',title:'Plano de la Ciudad de México',auth:'Compañía Litográfica y Tipográfica, 1917',
+  fit:'Georreferenciado con la Alameda, el Zócalo, la Ciudadela y las glorietas de Reforma (error medio ≈ 23 m).',note:'La ciudad porfiriana con sus colonias nuevas. Es un plano medido, de los más fiables para comparar.'},
+ {id:'m1917',corners:[[-99.207638,19.467452],[-99.106193,19.466381],[-99.106182,19.395922],[-99.207626,19.396994]],year:1917,cert:'doc',title:'Plano de la Ciudad de México',auth:'Compañía Litográfica y Tipográfica, 1917',
   iiif:LOC+'gmd:gmd4:g4414:g4414m:ct003605',size:'pct:12.5',w:16944,h:12657,
   place:[-99.145,19.428,14,0],link:'https://www.loc.gov/item/2012592177/',
-  note:'La ciudad tras la Revolución. Incluye un recuadro de la Colonia Manuel Romero Rubio.'}
+  fit:'Georreferenciado con la Alameda, el Zócalo, la Ciudadela y las glorietas de Reforma (error medio ≈ 22 m).',note:'La ciudad tras la Revolución. Incluye un recuadro de la Colonia Manuel Romero Rubio.'}
 ];
 const TODAY={id:'hoy',year:2026,cert:null,title:'La ciudad actual',auth:'OpenStreetMap / imagen satelital',
   note:'Sin plano histórico. Mueve la línea de tiempo hacia atrás para ver cómo era.'};
@@ -170,8 +170,8 @@ const TODAY={id:'hoy',year:2026,cert:null,title:'La ciudad actual',auth:'OpenStr
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CERT={doc:'Documentado',aprox:'Aproximado',sueno:'Sueño'};
-const store={get(){try{return JSON.parse(localStorage.getItem('retromaps-corners')||localStorage.getItem('palimpsesto-corners')||'{}')}catch(e){return{}}},
- set(o){try{localStorage.setItem('retromaps-corners',JSON.stringify(o))}catch(e){}}};
+const store={get(){try{return JSON.parse(localStorage.getItem('retromaps-corners-v2')||'{}')}catch(e){return{}}},
+ set(o){try{localStorage.setItem('retromaps-corners-v2',JSON.stringify(o))}catch(e){}}};
 let saved=store.get();
 
 function box(m){
@@ -183,7 +183,7 @@ function box(m){
   return [+(cx+ex/kx).toFixed(6),+(cy+ny/ky).toFixed(6)];
  });
 }
-const corners=m=>saved[m.id]||box(m);
+const corners=m=>saved[m.id]||m.corners||box(m);
 
 const map=new maplibregl.Map({container:'map',center:[-99.1332,19.4326],zoom:13.6,maxPitch:60,attributionControl:{compact:true},
  style:{version:8,sources:{
@@ -233,7 +233,7 @@ function renderInfo(){
  $('info').innerHTML=`<div class="year">${m===TODAY?'Hoy':m.year}</div>
   <div class="mtitle">${esc(m.title)}</div><div class="auth">${esc(m.auth)}</div>
   ${m.cert?`<div style="margin-top:8px"><span class="seal ${m.cert}">${CERT[m.cert]}</span></div>`:''}
-  <p class="note">${esc(m.note)}</p>
+  <p class="note">${esc(m.note)}</p>${m.fit?`<p class="small" style="margin:0 0 8px">${esc(m.fit)}</p>`:''}
   ${m.link?`<a href="${esc(m.link)}" target="_blank" rel="noopener">Ficha y descarga en la Library of Congress</a>`:''}`;
 }
 const pos=i=>(i/(STOPS().length-1)*100).toFixed(2)+'%';
@@ -279,7 +279,7 @@ function startCal(){
 }
 function stopCal(){calib=false; marks.forEach(m=>m.remove()); marks=[]; $('bCal').classList.remove('on'); $('calBox').hidden=true;}
 $('bCal').onclick=()=>calib?stopCal():startCal();
-$('bReset').onclick=()=>{ if(!active)return; delete saved[active.id]; store.set(saved); map.getSource(active.id).setCoordinates(box(active)); stopCal(); startCal(); flash('Plano restablecido a su posición inicial.');};
+$('bReset').onclick=()=>{ if(!active)return; delete saved[active.id]; store.set(saved); map.getSource(active.id).setCoordinates(active.corners||box(active)); stopCal(); startCal(); flash('Plano devuelto a su posición georreferenciada.');};
 $('bCopy').onclick=async()=>{const txt=JSON.stringify({[active.id]:corners(active)});
  try{await navigator.clipboard.writeText(txt); flash('Coordenadas copiadas.');}catch(e){flash(txt);}};
 function flash(t){$('msg').textContent=t; clearTimeout(flash.t); flash.t=setTimeout(()=>$('msg').textContent='',6000);}
